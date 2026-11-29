@@ -15,7 +15,7 @@ export interface RateSet {
   rrr: number | null
 }
 
-const ONE_DECIMAL = /^(\d+)(?:\.(\d{1,2}))?$/
+const ONE_DECIMAL = /^(\d+)(?:\.([0-6]))?$/
 
 /** "42.6" (42 overs, 6 balls) -> 258 balls. Notation part must be 0-6. Never returns a guess. */
 export function oversToBalls(overs: string): number | null {
@@ -43,6 +43,8 @@ export function parseScoreContext(score: string): { balls: number | null; allowa
  * score string carries no overs of its own.
  */
 export function computeRates(score: string, oversFallback = ''): RateSet {
+  // A multi-innings aggregate cannot be divided by one innings' overs.
+  if (/[&]/.test(score)) return { crr: null, rrr: null }
   const parsed = parseScoreText(score)
   if (!parsed) return { crr: null, rrr: null }
   const ctx = parseScoreContext(score)
@@ -63,4 +65,13 @@ export function computeRates(score: string, oversFallback = ''): RateSet {
 /** "4.15" style; em-dash when unknown. */
 export function formatRate(rate: number | null): string {
   return rate === null || !Number.isFinite(rate) ? '–' : rate.toFixed(2)
+}
+
+/** Provider innings IDs beat array order. Ambiguous multi-row feeds are omitted. */
+export function currentInningsScore<T extends { inningsId?: number | null }>(scores: readonly T[]): T | null {
+  if (scores.length === 1) return scores[0]!
+  if (!scores.length || scores.some(s => !Number.isInteger(s.inningsId) || s.inningsId! <= 0)) return null
+  const latest = Math.max(...scores.map(s => s.inningsId!))
+  const hits = scores.filter(s => s.inningsId === latest)
+  return hits.length === 1 ? hits[0]! : null
 }

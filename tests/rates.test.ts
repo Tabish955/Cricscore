@@ -58,3 +58,16 @@ describe('parseScoreContext', () => {
     expect(parseScoreContext('271/5')).toEqual({ balls: null, allowanceBalls: null, target: null })
   })
 })
+
+import { currentInningsScore } from '@/lib/rates'
+it('selects latest innings rather than last array row', () => {
+  const scores = [{ inningsId: 3, score: '133/3' }, { inningsId: 2, score: '246' }]
+  expect(currentInningsScore(scores)?.score).toBe('133/3')
+})
+it('omits ambiguous innings and aggregate scores', () => {
+  expect(currentInningsScore([{ inningsId: null }, { inningsId: null }])).toBeNull()
+  expect(currentInningsScore([{ inningsId: 2 }, { inningsId: 2 }])).toBeNull()
+  expect(computeRates('356 & 133/3', '46').crr).toBeNull()
+  expect(oversToBalls('3.05')).toBeNull()
+  expect(computeRates('133/3', '46').crr).toBeCloseTo(2.891304, 5)
+})

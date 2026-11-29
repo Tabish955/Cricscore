@@ -10,6 +10,9 @@ const schema = z.object({ success: z.literal(true), result: z.object({ player: z
   provider: z.literal('espn'), playerId: z.string(), name: z.string(), imageUrl: text,
   personalInfo: z.object({ birthDate: text, role: text, battingStyle: text, bowlingStyle: text }),
   biography: z.string().nullable(), careerStats: z.object({ batting: table, bowling: table }),
+  biographySourceUrl: text, biographyProvider: text,
+  teams: z.array(z.object({ provider: z.enum(['espn', 'cb']), id: z.string().nullable(), name: z.string(), status: z.literal('unspecified'), sourceUrl: z.string() })).optional(),
+  teamsCoverage: text,
   careerSourceUrl: text, careerPlayerId: text, careerProvider: text, careerCoverage: z.string(),
 }) }) })
 export function parseCareerProfile(raw: unknown, id: string) {
@@ -29,9 +32,24 @@ export function parseCareerProfile(raw: unknown, id: string) {
   } catch { /* Missing source stays unavailable. */ }
   if (!sourceValid) {
     p.careerSourceUrl = null
-    p.biography = null
     p.careerStats = { batting: null, bowling: null }
   }
+  // Biography provenance is separate from the career statistics provider.
+  const ciSource = (value: string | null | undefined) => {
+    try {
+      const u = new URL(value || '')
+      return ['https://www.cricinfo.com', 'https://www.espncricinfo.com'].includes(u.origin)
+        && !u.username && !u.password && !u.search && !u.hash
+        && (u.pathname === `/ci/content/player/${id}.html` || new RegExp(`^/cricketers/[a-z0-9-]+-${id}$`).test(u.pathname))
+    } catch { return false }
+  }
+  if (p.biographyProvider === 'cricinfo' && ciSource(p.biographySourceUrl)) {
+    // Exact ESPN player namespace; no Cricbuzz career source is needed.
+  } else if (sourceValid && (!p.biographyProvider || p.biographyProvider === 'cricbuzz')
+    && (!p.biographySourceUrl || p.biographySourceUrl === p.careerSourceUrl)) {
+    p.biographyProvider = 'cricbuzz'; p.biographySourceUrl = p.careerSourceUrl
+  } else { p.biography = null; p.biographySourceUrl = null; p.biographyProvider = null }
+  p.teams = (p.teams || []).filter(t => t.provider === 'espn' ? ciSource(t.sourceUrl) && /^[1-9]\d*$/.test(t.id || '') : sourceValid && t.sourceUrl === p.careerSourceUrl && t.id === null)
   return p
 }
 type Profile = ReturnType<typeof parseCareerProfile>
@@ -50,7 +68,11 @@ export function CareerProfileContent({ profile: p }: { profile: Profile }) {
     <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">{Object.entries(p.personalInfo).map(([key, value]) => <div key={key}><dt className="text-slate-500">{personalLabels[key] || key}</dt><dd>{value || 'Not supplied'}</dd></div>)}</dl>
     <p className="mt-2 text-[10px] text-slate-500">Personal details: ESPN.</p>
     <h3 className="mt-4 text-sm font-bold">Biography</h3>
-    {p.biography ? <details className="mt-2 text-xs leading-relaxed"><summary className="cursor-pointer font-semibold">Read biography from Cricbuzz</summary><p className="mt-2 whitespace-pre-line">{p.biography}</p></details> : <p className="mt-1 text-xs">Biography unavailable from the verified sources for this player.</p>}
+    {p.biography ? <details className="mt-2 text-xs leading-relaxed"><summary className="cursor-pointer font-semibold">Read biography from {p.biographyProvider === 'cricinfo' ? 'Cricinfo' : 'Cricbuzz'}</summary><p className="mt-2 whitespace-pre-line">{p.biography}</p></details> : <p className="mt-1 text-xs">Biography unavailable from the verified sources for this player.</p>}
+    {p.biography && p.biographySourceUrl ? <a href={p.biographySourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs underline">Biography source ↗</a> : null}
+    <h3 className="mt-4 text-sm font-bold">Teams</h3>
+    <p className="mt-1 text-xs text-slate-500">{p.teamsCoverage || 'Teams listed by the provider; current/former status is not inferred.'}</p>
+    {p.teams?.length ? <ul className="mt-2 flex flex-wrap gap-2">{p.teams.map(t => <li key={`${t.provider}:${t.id || t.name}`} className="rounded border border-edge px-2 py-1 text-xs">{t.name}</li>)}</ul> : <p className="mt-1 text-xs">Team membership history not supplied.</p>}
     <h3 className="mt-4 text-sm font-bold">Career statistics</h3>
     <p className="mt-1 text-xs text-slate-500">{p.careerCoverage}</p>
     <p className="mt-1 text-[10px] text-slate-500">Career figures are separate from this match. Provider totals may lag; statistical update date is not supplied. Format labels are preserved. Dashes mean unavailable, not zero.</p>

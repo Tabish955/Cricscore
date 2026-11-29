@@ -25,6 +25,7 @@ import { BallOverlay, type ScoreMoment } from './BallOverlay'
 import { FetchStatus } from '@/components/FetchStatus'
 import { CoverageNote, ErrorState, LoadingCard, Spinner } from '@/components/States'
 import { FavoriteMatchButton } from '@/components/FavoriteToggle'
+import { MatchStatistics } from './MatchStatistics'
 import { ScorecardView } from './ScorecardView'
 import { CommentaryPanel } from './CommentaryPanel'
 import { OverStrip } from './OverStrip'
@@ -35,6 +36,7 @@ const TAB_DEFS = [
   { id: 'overview', label: 'Overview' },
   { id: 'scorecard', label: 'Scorecard' },
   { id: 'commentary', label: 'Commentary' },
+  { id: 'statistics', label: 'Statistics' },
   { id: 'squads', label: 'Squads' },
   { id: 'table', label: 'Table' },
 ] as const
@@ -319,6 +321,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
       ) : null}
 
       {/* Panels */}
+      {activeTab === 'statistics' ? (canDeepDive ? <MatchStatistics match={match} scorecard={scorecardQ.data?.data} /> : <LimitedCoverage what="match statistics" />) : null}
       {activeTab === 'overview' ? (
         <OverviewNotices match={match} canDeepDive={canDeepDive} />
       ) : null}

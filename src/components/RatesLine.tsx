@@ -1,5 +1,5 @@
 import type { MatchView } from '@/lib/api/normalize'
-import { computeRates, formatRate } from '@/lib/rates'
+import { computeRates, currentInningsScore, formatRate } from '@/lib/rates'
 
 /**
  * Google-style run-rate line for a live/chasing innings. The feed embeds the
@@ -7,7 +7,7 @@ import { computeRates, formatRate } from '@/lib/rates'
  * omitted — never estimated.
  */
 export function RatesLine({ scores, tone = 'dark' }: { scores: MatchView['scores']; tone?: 'dark' | 'light' }) {
-  const live = scores.length ? scores[scores.length - 1]! : null
+  const live = currentInningsScore(scores)
   if (!live) return null
   const { crr, rrr } = computeRates(live.score, live.overs)
   if (crr === null) return null

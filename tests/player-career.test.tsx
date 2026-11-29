@@ -60,3 +60,23 @@ it('rejects unsafe portrait sources', () => {
     expect(parseCareerProfile({ success: true, result: { player: { ...payload().result.player, imageUrl } } }, '300631').imageUrl).toBeNull()
   }
 })
+it('accepts Cricinfo biography and teams without a Cricbuzz career source', () => {
+  const raw = { ...payload().result.player, careerSourceUrl: null, biographyProvider: 'cricinfo', biographySourceUrl: 'https://www.cricinfo.com/cricketers/kusal-perera-300631', teams: [{ provider: 'espn', id: '8', name: 'Sri Lanka', status: 'unspecified', sourceUrl: 'https://www.cricinfo.com/cricketers/kusal-perera-300631' }] }
+  const p = parseCareerProfile({ success: true, result: { player: raw } }, '300631')
+  expect(p.biography).toBeTruthy(); expect(p.careerStats.batting).toBeNull()
+  render(<CareerProfileContent profile={p} />)
+  expect(screen.getByText('Read biography from Cricinfo')).toBeTruthy()
+  expect(screen.getByText('Sri Lanka')).toBeTruthy()
+})
+it('does not accept another Cricinfo player biography', () => {
+  const raw = { ...payload().result.player, careerSourceUrl: null, biographyProvider: 'cricinfo', biographySourceUrl: 'https://www.cricinfo.com/cricketers/other-999' }
+  expect(parseCareerProfile({ success: true, result: { player: raw } }, '300631').biography).toBeNull()
+})
+it('accepts attributed Cricbuzz team names without inventing provider IDs', () => {
+  const raw = { ...payload(), result: { player: { ...payload().result.player, teams: [{ provider: 'cb', id: null, name: 'Delhi', status: 'unspecified', sourceUrl: 'https://www.cricbuzz.com/profiles/8116/kusal-perera' }] } } }
+  const p = parseCareerProfile(raw, '300631')
+  expect(p.teams).toHaveLength(1)
+  expect(p.teams?.[0]?.id).toBeNull()
+  raw.result.player.teams[0]!.sourceUrl = 'https://evil.test/'
+  expect(parseCareerProfile(raw, '300631').teams).toHaveLength(0)
+})
