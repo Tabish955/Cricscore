@@ -17,7 +17,7 @@ import { useOnlineStatus } from '@/lib/hooks'
 import { venueLine, formatMatchDate, formatMatchTime } from '@/lib/format'
 import type { MatchView } from '@/lib/api/normalize'
 import { parseScoreText, splitScoreForDisplay, scoreForTeam, sideForScore } from '@/lib/score'
-import { teamAssetsFromMatches } from '@/lib/teamAssets'
+import { reconcileMatchAssets, teamAssetsFromMatches } from '@/lib/teamAssets'
 import { TeamBadge } from '@/components/TeamBadge'
 import { RatesLine } from '@/components/RatesLine'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -100,7 +100,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
   const listMatch = useMemo(() => {
     const key = `${provider}:${matchId}`
     for (const q of [liveQ.data, recentQ.data, upcomingQ.data]) {
-      const hit = q?.data.matches.find((m) => m.key === key || m.matchId === matchId)
+      const hit = q?.data.matches.find((m) => m.key === key && m.provider === provider && m.matchId === matchId)
       if (hit) return hit
     }
     return null
@@ -142,7 +142,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
   })
 
   const detail = detailQ.data?.data ?? null
-  const match = detail ?? listMatch ?? seed
+  const match = useMemo(() => reconcileMatchAssets(detail ?? listMatch ?? seed, listMatch), [detail, listMatch, seed])
   useEffect(() => {
     teamAssetsFromMatches([match])
   }, [match])

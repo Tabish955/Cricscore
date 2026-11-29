@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { loadTeamAssets } from '@/lib/storage'
 import { resolveLocalVisual, hashHueFromKey } from '@/lib/team-visuals'
 import { ShieldMark } from './ShieldMark'
@@ -46,7 +46,7 @@ const SIZES = { xs: 24, sm: 32, md: 40, lg: 64, xl: 88 } as const
 export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, size = 'md', className = '' }: TeamBadgeProps) {
   const px = SIZES[size]
   const [idx, setIdx] = useState(0)
-  const [loaded, setLoaded] = useState(false)
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
 
   if (assetCache.map === null && typeof window !== 'undefined') {
     assetCache.map = loadTeamAssets()
@@ -67,14 +67,21 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, size = 'md
     const local = resolveLocalVisual(name)
     if (local?.kind === 'asset') list.push({ src: local.src, isFlag: true })
     // A feed-verified flag is a legitimate national-team badge — allowed to carry the slot when no crest exists.
-    if (flag && flag !== feedUrl && flag !== registryUrl) list.push({ src: flag, isFlag: true })
+    if (flag && flag !== feedUrl && flag !== registryUrl) {
+      list.push({ src: flag, isFlag: true })
+      list.push({ src: proxyFeed(flag), isFlag: true })
+    }
     return list
   }, [imageUrl, flagUrl, assetKey, name])
 
-  // Restart the chain when the inputs change (e.g. provider switch).
-  useEffect(() => setIdx(0), [candidates])
-  // A new candidate must prove itself before it covers the monogram.
-  useEffect(() => setLoaded(false), [idx])
+  // Reset before rendering a changed chain, not after a cached image's load event.
+  const chainKey = JSON.stringify(candidates)
+  const [previousChain, setPreviousChain] = useState(chainKey)
+  if (previousChain !== chainKey) {
+    setPreviousChain(chainKey)
+    setIdx(0)
+    setLoadedSrc(null)
+  }
 
   const local = resolveLocalVisual(name)
   const shield = local?.kind === 'shield' ? local.shield : null
@@ -121,9 +128,9 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, size = 'md
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          style={{ width: px, height: px, objectFit: 'contain', opacity: loaded ? 1 : 0 }}
+          style={{ width: px, height: px, objectFit: 'contain', opacity: loadedSrc === src ? 1 : 0 }}
           className={`mark-fade absolute inset-0 bg-card ring-1 ring-edge ${isFlag ? 'rounded-lg' : 'rounded-full'}`}
-          onLoad={() => setLoaded(true)}
+          onLoad={() => setLoadedSrc(src)}
           onError={() => setIdx((i) => i + 1)}
         />
       ) : null}

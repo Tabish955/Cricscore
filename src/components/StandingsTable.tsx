@@ -78,7 +78,7 @@ export function StandingsTable({ view }: { view: StandingsView }) {
                     <tr key={group.id ? `${group.id}:${entry.team?.id ?? i}` : `${entry.team?.id ?? entry.team?.name ?? i}-${i}`} className="border-b border-edge/60 last:border-0 odd:bg-slate-50/40">
                       <th scope="row" className="px-2 py-1.5">
                         <span className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                          <TeamBadge assetKey={entry.team?.id ? `espn:${entry.team.id}` : `espn:${entry.team?.name ?? i}`} name={entry.team?.name ?? 'Team'} short={entry.team?.short} imageUrl={entry.team?.imageUrl} size="xs" />
+                          <TeamBadge assetKey={entry.team?.id ? `espn:${entry.team.id}` : `espn:${entry.team?.name ?? i}`} name={entry.team?.name ?? 'Team'} short={entry.team?.short} imageUrl={entry.team?.imageUrl} flagUrl={entry.team?.flagUrl} size="xs" />
                           <span className="max-w-[160px] truncate">{entry.team?.short || entry.team?.name || 'Unknown team'}</span>
                         </span>
                       </th>

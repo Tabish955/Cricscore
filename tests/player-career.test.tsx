@@ -47,3 +47,16 @@ it('unsupported providers do not send profile requests', () => {
   const client = new QueryClient(); const view = render(<QueryClientProvider client={client}><PlayerCareer provider="cb" playerId="300631" /></QueryClientProvider>)
   expect(fetcher).not.toHaveBeenCalled(); view.unmount(); client.clear()
 })
+
+it('renders a verified portrait even without career coverage', () => {
+  const raw = { ...payload().result.player, imageUrl: 'https://static.cricbuzz.com/a/img/v1/i1/c847150/kusal-perera.jpg', careerSourceUrl: null }
+  const p = parseCareerProfile({ success: true, result: { player: raw } }, '300631')
+  const { container } = render(<CareerProfileContent profile={p} />)
+  expect(p.biography).toBeNull()
+  expect(container.querySelector('img')?.getAttribute('src')).toContain('/api/team-logo/feed?u=')
+})
+it('rejects unsafe portrait sources', () => {
+  for (const imageUrl of ['https://evil.test/photo.jpg', 'http://static.cricbuzz.com/a.jpg', 'https://user@static.cricbuzz.com/a.jpg']) {
+    expect(parseCareerProfile({ success: true, result: { player: { ...payload().result.player, imageUrl } } }, '300631').imageUrl).toBeNull()
+  }
+})

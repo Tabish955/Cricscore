@@ -1,4 +1,5 @@
 'use client'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { isSampleMode } from '@/lib/sample/mode'
@@ -6,7 +7,7 @@ import { isSampleMode } from '@/lib/sample/mode'
 const text = z.string().nullable().optional()
 const table = z.object({ title: z.string(), formats: z.array(z.object({ format: z.string(), statistics: z.record(z.string(), z.string().nullable()) })) }).nullable()
 const schema = z.object({ success: z.literal(true), result: z.object({ player: z.object({
-  provider: z.literal('espn'), playerId: z.string(), name: z.string(),
+  provider: z.literal('espn'), playerId: z.string(), name: z.string(), imageUrl: text,
   personalInfo: z.object({ birthDate: text, role: text, battingStyle: text, bowlingStyle: text }),
   biography: z.string().nullable(), careerStats: z.object({ batting: table, bowling: table }),
   careerSourceUrl: text, careerPlayerId: text, careerProvider: text, careerCoverage: z.string(),
@@ -14,6 +15,12 @@ const schema = z.object({ success: z.literal(true), result: z.object({ player: z
 export function parseCareerProfile(raw: unknown, id: string) {
   const p = schema.parse(raw).result.player
   if (p.playerId !== id) throw new Error('Player identity mismatch')
+  // The API verifies identity and image bytes; only accept its supported image hosts.
+  try {
+    const u = new URL(p.imageUrl || '')
+    if (u.protocol !== 'https:' || u.username || u.password || u.port || u.hash ||
+      !['a.espncdn.com', 'img1.hscicdn.com', 'img2.hscicdn.com', 'img3.hscicdn.com', 'static.cricbuzz.com'].includes(u.hostname)) p.imageUrl = null
+  } catch { p.imageUrl = null }
   let sourceValid = false
   try {
     const u = new URL(p.careerSourceUrl || '')
@@ -31,7 +38,13 @@ type Profile = ReturnType<typeof parseCareerProfile>
 const personalLabels: Record<string, string> = { birthDate: 'Born', role: 'Role', battingStyle: 'Batting style', bowlingStyle: 'Bowling style' }
 
 export function CareerProfileContent({ profile: p }: { profile: Profile }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const portrait = p.imageUrl ? `/api/team-logo/feed?u=${encodeURIComponent(p.imageUrl)}` : null
   return <section aria-label="Player profile and career" className="min-w-0 rounded-xl border border-edge bg-card p-4 text-slate-700">
+    {portrait && failedSrc !== portrait ? (
+      // eslint-disable-next-line @next/next/no-img-element -- bounded same-origin image proxy
+      <img src={portrait} alt={`${p.name} profile photo`} width={96} height={96} className="mb-3 h-24 w-24 rounded-full object-cover" onError={() => setFailedSrc(portrait)} />
+    ) : null}
     <h2 className="text-sm font-black text-pine-900">Player profile</h2>
     <p className="mt-1 text-xs font-semibold">{p.name}</p>
     <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">{Object.entries(p.personalInfo).map(([key, value]) => <div key={key}><dt className="text-slate-500">{personalLabels[key] || key}</dt><dd>{value || 'Not supplied'}</dd></div>)}</dl>

@@ -109,6 +109,9 @@ describe('TeamBadge reset semantics (spec §4)', () => {
     const img2 = container.querySelector('img')!
     expect(img2.getAttribute('src')).toBe('https://flagcdn.com/w40/unknown.png')
     fireEvent.error(img2)
+    const proxied = container.querySelector('img')!
+    expect(proxied.getAttribute('src')).toContain('/api/team-logo/feed?u=')
+    fireEvent.error(proxied)
     expect(container.querySelector('img')).toBeNull() // monogram, chain terminates
   })
 })

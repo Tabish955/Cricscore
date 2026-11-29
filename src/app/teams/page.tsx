@@ -16,6 +16,7 @@ interface TeamSummary {
   name: string
   short: string
   imageUrl: string | null
+  flagUrl?: string | null
   total: number
 }
 
@@ -42,9 +43,10 @@ export default function TeamsDirectoryPage() {
           if (existing) {
             existing.total += 1
             if (!existing.imageUrl && t.imageUrl) existing.imageUrl = t.imageUrl
+            if (!existing.flagUrl && t.flagUrl) existing.flagUrl = t.flagUrl
             continue
           }
-          map.set(key, { key, provider: m.provider, id: t.id, name: t.name, short: t.short, imageUrl: t.imageUrl, total: 1 })
+          map.set(key, { key, provider: m.provider, id: t.id, name: t.name, short: t.short, imageUrl: t.imageUrl, flagUrl: t.flagUrl, total: 1 })
         }
       }
     }
@@ -77,7 +79,7 @@ export default function TeamsDirectoryPage() {
               : null
             const body = (
               <div className="flex h-full items-center gap-3 rounded-xl border border-edge bg-card p-3 shadow-card">
-                <TeamBadge assetKey={t.key} name={t.name} short={t.short} imageUrl={t.imageUrl} size="lg" />
+                <TeamBadge assetKey={t.key} name={t.name} short={t.short} imageUrl={t.imageUrl} flagUrl={t.flagUrl} size="lg" />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-slate-800" title={t.name}>{t.name}</p>
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t.id ? `Ref ${t.id}` : 'Team'}</p>

@@ -23,11 +23,13 @@ const ALLOWED_HOSTS = new Set([
   'a.espncdn.com',
   'img1.hscicdn.com',
   'img2.hscicdn.com',
+  'img3.hscicdn.com',
+  'static.cricbuzz.com',
   'flagcdn.com',
   'i.cricbuzz.com',
 ])
 const UPSTREAM_TIMEOUT_MS = 8_000
-const MAX_BYTES = 512 * 1024 // real logos/flags are a few KB; hard cap for safety
+const MAX_BYTES = 200 * 1024 // real logos/flags are a few KB; hard cap for safety
 
 function fail(status: number): NextResponse {
   return new NextResponse(status === 404 ? 'No such team asset.' : 'Asset unavailable.', {
@@ -48,7 +50,7 @@ export async function GET(req: NextRequest) {
     } catch {
       return fail(404)
     }
-    if (target.protocol !== 'https:') return fail(404)
+    if (target.protocol !== 'https:' || target.username || target.password || target.port || target.hash) return fail(404)
     const host = target.hostname.toLowerCase()
     if (!ALLOWED_HOSTS.has(host)) return fail(404)
 
@@ -64,20 +66,31 @@ export async function GET(req: NextRequest) {
     } catch {
       return fail(502)
     }
-    if (!upstream.ok) return fail(upstream.status === 404 ? 404 : 502)
+    if (upstream.status !== 200) return fail(upstream.status === 404 ? 404 : 502)
 
-    const contentType = (upstream.headers.get('content-type') ?? 'image/png').split(';')[0]!.trim().toLowerCase()
+    const contentType = (upstream.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase()
     if (!contentType.startsWith('image/')) return fail(404)
     const declared = Number(upstream.headers.get('content-length') ?? 0)
     if (declared > MAX_BYTES) return fail(502)
 
-    let buf: ArrayBuffer
+    const reader = upstream.body?.getReader()
+    if (!reader) return fail(502)
+    const chunks: Uint8Array[] = []
+    let bytes = 0
     try {
-      buf = await upstream.arrayBuffer()
-    } catch {
-      return fail(502)
-    }
-    if (buf.byteLength > MAX_BYTES) return fail(502)
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        bytes += value.byteLength
+        if (bytes > MAX_BYTES) { await reader.cancel(); return fail(502) }
+        chunks.push(value)
+      }
+    } catch { return fail(502) }
+    if (!bytes) return fail(502)
+    const buf = new ArrayBuffer(bytes)
+    const output = new Uint8Array(buf)
+    let offset = 0
+    for (const chunk of chunks) { output.set(chunk, offset); offset += chunk.byteLength }
 
     return new NextResponse(buf, {
       status: 200,
