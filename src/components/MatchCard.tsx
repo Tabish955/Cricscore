@@ -22,7 +22,7 @@ function TeamRow({ m, team }: { m: MatchView; team: MatchView['team1'] }) {
         name={label}
         short={short}
         imageUrl={team?.imageUrl ?? null}
-        flagUrl={team?.flagUrl}
+        flagUrl={team?.flagUrl} flagHighResUrl={team?.flagHighResUrl}
         size="md"
       />
       <span className="min-w-0 flex-1 truncate text-base font-semibold text-ink" title={label}>

@@ -25,7 +25,7 @@ export function SquadsPanel({ view, provider = 'espn', team1 = null, team2 = nul
             onClick={() => setActive(i)}
             className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass ${active === i ? 'border-pine-900 bg-pine-900 text-white' : 'border-edge bg-white text-slate-600 hover:text-pine-900'}`}
           >
-            <TeamBadge assetKey={t.teamId ? `${provider}:${t.teamId}` : `squads:${t.teamName}`} name={side?.name ?? t.teamName} short={side?.short ?? null} imageUrl={side?.imageUrl ?? null} flagUrl={feedFlag} size="xs" />
+            <TeamBadge assetKey={t.teamId ? `${provider}:${t.teamId}` : `squads:${t.teamName}`} name={side?.name ?? t.teamName} short={side?.short ?? null} imageUrl={side?.imageUrl ?? null} flagUrl={feedFlag} flagHighResUrl={side?.flagHighResUrl} size="xs" />
             {t.teamName}
             <span className="tabular ml-1.5 text-[9px] font-semibold opacity-70">{t.players.length} players</span>
           </button>

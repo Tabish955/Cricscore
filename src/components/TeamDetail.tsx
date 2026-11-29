@@ -40,7 +40,7 @@ export function TeamDetail({ provider, id, name, short }: { provider: 'espn' | '
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-pine-800 bg-pine-950 p-4 text-[#f5f0e4]">
         <div className="flex items-center gap-4">
-          <TeamBadge assetKey={assetKey} name={displayName} short={displayShort} imageUrl={team?.imageUrl ?? null} flagUrl={team && "flagUrl" in team ? team.flagUrl : null} size="xl" />
+          <TeamBadge assetKey={assetKey} name={displayName} short={displayShort} imageUrl={team?.imageUrl ?? null} flagUrl={team && "flagUrl" in team ? team.flagUrl : null} flagHighResUrl={team && "flagHighResUrl" in team ? team.flagHighResUrl : null} size="xl" />
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brass-light">{team?.id ? `Ref ${team.id}` : 'Team'}</p>
             <h1 className="text-lg font-black tracking-tight sm:text-2xl">{displayName}</h1>

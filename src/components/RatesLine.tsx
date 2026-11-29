@@ -9,13 +9,13 @@ import { computeRates, currentInningsScore, formatRate } from '@/lib/rates'
 export function RatesLine({ scores, tone = 'dark' }: { scores: MatchView['scores']; tone?: 'dark' | 'light' }) {
   const live = currentInningsScore(scores)
   if (!live) return null
-  const { crr, rrr } = computeRates(live.score, live.overs)
-  if (crr === null) return null
+  const { crr, rrr } = computeRates(live.score, live.overs, live)
+  if (crr === null && rrr === null) return null
   const color = tone === 'dark' ? 'text-[#9db4a4]' : 'text-slate-500'
   return (
     <p className={`tabular mt-1 text-[10.5px] font-bold uppercase tracking-[0.14em] ${color}`}>
-      CRR {formatRate(crr)}
-      {rrr !== null ? <span> · RRR <span className="text-brass-light">{formatRate(rrr)}</span></span> : null}
+      {crr !== null ? <>CRR {formatRate(crr)}</> : null}
+      {rrr !== null ? <span>{crr !== null ? ' · ' : ''}RRR <span className="text-brass-light">{formatRate(rrr)}</span></span> : null}
     </p>
   )
 }

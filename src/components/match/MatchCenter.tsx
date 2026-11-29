@@ -123,7 +123,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
     queryKey: ['match-detail', seed.key, league, date],
     enabled: isEspn && !!seed.links.detail,
     queryFn: ({ signal }) => fetchMatchDetail(seed, signal),
-    refetchInterval: isLive ? POLL.matchDetailLive : false,
+    refetchInterval: query => (query.state.data?.data?.live ?? isLive) ? POLL.matchDetailLive : false,
     placeholderData: keepPreviousData,
   })
 
@@ -131,7 +131,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
     queryKey: ['scorecard', 'v2-extended', seed.key, league, date],
     enabled: isEspn && !!seed.links.scorecard,
     queryFn: ({ signal }) => fetchScorecard(seed, signal),
-    refetchInterval: isLive ? POLL.scorecardLive : false,
+    refetchInterval: (detailQ.data?.data?.live ?? isLive) ? POLL.scorecardLive : false,
     placeholderData: keepPreviousData,
   })
 
@@ -249,7 +249,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
                 const assetKey = team?.id ? `${headerMatch.provider}:${team.id}` : `${headerMatch.provider}:${team?.name ?? (side === 1 ? 't1' : 't2')}`
                 return (
                   <div key={side} className="flex items-center gap-3 border-b border-white/10 py-2 last:border-b-0 last:pb-1">
-                    <TeamBadge assetKey={assetKey} name={label} short={team?.short} imageUrl={team?.imageUrl} flagUrl={team?.flagUrl} size="md" />
+                    <TeamBadge assetKey={assetKey} name={label} short={team?.short} imageUrl={team?.imageUrl} flagUrl={team?.flagUrl} flagHighResUrl={team?.flagHighResUrl} size="md" />
                     <span className="flex min-w-0 flex-1 items-center truncate text-lg font-bold text-paper sm:text-xl" title={label}>
                       {label}
                     </span>

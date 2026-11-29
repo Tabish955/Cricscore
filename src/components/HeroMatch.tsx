@@ -36,7 +36,7 @@ export function HeroMatch({ match }: { match: MatchView }) {
           name={label}
           short={team?.short ?? ''}
           imageUrl={team?.imageUrl ?? null}
-          flagUrl={team?.flagUrl}
+          flagUrl={team?.flagUrl} flagHighResUrl={team?.flagHighResUrl}
           size="lg"
         />
         <p className="flex min-w-0 flex-1 items-center gap-2 truncate text-lg font-bold text-[#f5f0e4] sm:text-xl" title={label}>{label}</p>

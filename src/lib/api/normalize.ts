@@ -32,10 +32,13 @@ export interface TeamView {
   imageUrl: string | null
   /** Feed-supplied flag URL when one exists; null/absent means "the API does not provide flags" — never inferred. */
   flagUrl?: string | null
+  flagHighResUrl?: string | null
 }
 
 export interface InningsScoreView {
   inningsId: number | null
+  target?: number | null
+  ballLimit?: number | null
   team: string
   score: string
   overs: string
@@ -155,7 +158,7 @@ export function extractProvenance(meta: unknown): ProvenanceView {
   return base
 }
 
-function teamView(t: { id?: unknown; name?: unknown; short?: unknown; imageUrl?: unknown; flagUrl?: unknown } | null | undefined): TeamView | null {
+function teamView(t: { id?: unknown; name?: unknown; short?: unknown; imageUrl?: unknown; flagUrl?: unknown; flagHighResUrl?: unknown } | null | undefined): TeamView | null {
   if (!t) return null
   const name = str(t.name)
   const short = str(t.short)
@@ -166,6 +169,7 @@ function teamView(t: { id?: unknown; name?: unknown; short?: unknown; imageUrl?:
     short: short || name.slice(0, 4).toUpperCase(),
     imageUrl: cleanUrl(t.imageUrl),
     flagUrl: cleanUrl(t.flagUrl),
+    flagHighResUrl: cleanUrl(t.flagHighResUrl),
   }
 }
 
@@ -209,6 +213,8 @@ function normalizeScores(v: unknown): InningsScoreView[] {
     if (!score && !team) continue
     out.push({
       inningsId: num(r.inningsId),
+      target: num(r.target),
+      ballLimit: num(r.ballLimit),
       team,
       score,
       overs,
@@ -311,7 +317,7 @@ export function normalizeListPayload(json: unknown, feedCategory?: string): List
 
 /* ------------------------------------------------------------- details */
 
-function mergeTeamView(raw: { id?: unknown; name?: unknown; short?: unknown; imageUrl?: unknown; flagUrl?: unknown } | null | undefined, fb: TeamView | null | undefined): TeamView | null {
+function mergeTeamView(raw: { id?: unknown; name?: unknown; short?: unknown; imageUrl?: unknown; flagUrl?: unknown; flagHighResUrl?: unknown } | null | undefined, fb: TeamView | null | undefined): TeamView | null {
   const d = teamView(raw)
   if (!d) return fb ?? null
   if (!fb) return d
@@ -321,6 +327,7 @@ function mergeTeamView(raw: { id?: unknown; name?: unknown; short?: unknown; ima
     short: d.short || fb.short,
     imageUrl: d.imageUrl ?? fb.imageUrl,
     flagUrl: d.flagUrl ?? fb.flagUrl,
+    flagHighResUrl: d.flagHighResUrl ?? fb.flagHighResUrl,
   }
 }
 

@@ -91,7 +91,7 @@ export function ScorecardView({ view, stale, refreshedAt, onRefresh, isFetching,
         <section key={inn.inningsId ?? inn.team} className="overflow-hidden rounded-xl border border-edge bg-card" aria-labelledby={`inn-${inn.inningsId ?? inn.team}`}>
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-edge bg-pine-100/40 px-3 py-2">
             <h3 id={`inn-${inn.inningsId ?? inn.team}`} className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-pine-900">
-              <TeamBadge assetKey={sideKey} name={side?.name ?? (inn.team || `Innings ${inn.inningsId ?? ''}`)} short={side?.short ?? inn.team} imageUrl={side?.imageUrl ?? null} flagUrl={side?.flagUrl ?? null} size="xs" />
+              <TeamBadge assetKey={sideKey} name={side?.name ?? (inn.team || `Innings ${inn.inningsId ?? ''}`)} short={side?.short ?? inn.team} imageUrl={side?.imageUrl ?? null} flagUrl={side?.flagUrl ?? null} flagHighResUrl={side?.flagHighResUrl} size="xs" />
               <span>{inn.team || `Innings ${inn.inningsId ?? ''}`}{inn.declared ? ' – declared' : ''}</span>
             </h3>
             <p className="score-nums text-xs font-bold text-pine-900">

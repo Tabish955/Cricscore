@@ -5,6 +5,7 @@ import { type MatchView, type ScorecardView } from '@/lib/api/normalize'
 import { toProxyUrl } from '@/lib/api/allowlist'
 import { isSampleMode } from '@/lib/sample/mode'
 import { parseAnalytics, metricValue, type Metric } from '@/lib/analytics'
+import { PlayerStatistics } from './PlayerStatistics'
 import { Partnerships } from './ExtendedInningsSections'
 
 const names: Record<Metric, string> = { manhattan: 'Manhattan', rate: 'Run rate', worm: 'Worm' }
@@ -57,6 +58,7 @@ export function MatchStatistics({ match, scorecard }: { match: MatchView; scorec
     </> : null}
     {q.data?.coverage ? <p className="text-xs text-slate-500">{q.data.coverage}</p> : null}
     {q.data?.sourceUrl ? <a className="text-xs underline" href={q.data.sourceUrl} target="_blank" rel="noopener noreferrer">Source: published over observations ↗</a> : null}
+    <PlayerStatistics scorecard={scorecard} />
     <h3 className="font-bold">Scoring breakdown and partnerships</h3>
     {scorecard?.innings.map(inn => {
       const fours = scorecard.coverageLevel === 'full' && inn.batsmen.every(b => b.fours !== null) ? inn.batsmen.reduce((n,b)=>n+(b.fours || 0),0) : null

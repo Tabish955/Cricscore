@@ -37,13 +37,14 @@ export interface TeamBadgeProps {
   imageUrl?: string | null
   /** Feed-supplied flag URL; used as the left-slot badge only when no verified crest exists. */
   flagUrl?: string | null
+  flagHighResUrl?: string | null
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   className?: string
 }
 
 const SIZES = { xs: 24, sm: 32, md: 40, lg: 64, xl: 88 } as const
 
-export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, size = 'md', className = '' }: TeamBadgeProps) {
+export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighResUrl, size = 'md', className = '' }: TeamBadgeProps) {
   const px = SIZES[size]
   const [idx, setIdx] = useState(0)
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
@@ -57,6 +58,9 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, size = 'md
     const feedUrl = imageUrl && /^https:\/\//i.test(imageUrl) ? imageUrl : null
     const flag = flagUrl && /^https:\/\//i.test(flagUrl) ? flagUrl : null
     const registryUrl = assetCache.map?.get(assetKey) ?? null
+    // An explicit verified national flag may fill the circular national slot.
+    // Clubs (no flagUrl) retain their exact existing crest chain.
+    if (flagHighResUrl && /^https:\/\//i.test(flagHighResUrl) && flag) list.push({ src: proxyFeed(flagHighResUrl), isFlag: true })
     if (feedUrl) list.push({ src: feedUrl, isFlag: false })
     // Only when the feed verified an asset exists: the same-origin proxy serves
     // the server-side copy of that exact asset (any allowlisted image host,
@@ -72,7 +76,7 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, size = 'md
       list.push({ src: proxyFeed(flag), isFlag: true })
     }
     return list
-  }, [imageUrl, flagUrl, assetKey, name])
+  }, [imageUrl, flagUrl, flagHighResUrl, assetKey, name])
 
   // Reset before rendering a changed chain, not after a cached image's load event.
   const chainKey = JSON.stringify(candidates)
@@ -128,8 +132,8 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, size = 'md
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          style={{ width: px, height: px, objectFit: 'contain', opacity: loadedSrc === src ? 1 : 0 }}
-          className={`mark-fade absolute inset-0 bg-card ring-1 ring-edge ${isFlag ? 'rounded-lg' : 'rounded-full'}`}
+          style={{ width: px, height: px, objectFit: isFlag ? 'cover' : 'contain', opacity: loadedSrc === src ? 1 : 0 }}
+          className={`mark-fade absolute inset-0 bg-card ring-1 ring-edge rounded-full`}
           onLoad={() => setLoadedSrc(src)}
           onError={() => setIdx((i) => i + 1)}
         />

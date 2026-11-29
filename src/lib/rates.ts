@@ -31,7 +31,7 @@ export function oversToBalls(overs: string): number | null {
 export function parseScoreContext(score: string): { balls: number | null; allowanceBalls: number | null; target: number | null } {
   const used = /\((\d+(?:\.\d{1,2})?)\s*\/\s*(\d+)\s*ov/.exec(score)
   const usedBare = /\((\d+(?:\.\d{1,2})?)\s*ov/.exec(score)
-  const target = /target\s+(\d+)/.exec(score)
+  const target = /(?:target\s+|T:\s*)(\d+)/i.exec(score)
   const balls = used ? oversToBalls(used[1]!) : usedBare ? oversToBalls(usedBare[1]!) : null
   const allowanceBalls = used ? oversToBalls(`${used[2]}.0`) : null
   return { balls, allowanceBalls, target: target ? Number(target[1]) : null }
@@ -42,20 +42,22 @@ export function parseScoreContext(score: string): { balls: number | null; allowa
  * `oversFallback` is the separate `overs` field (often empty in this feed) — used only when the
  * score string carries no overs of its own.
  */
-export function computeRates(score: string, oversFallback = ''): RateSet {
+export function computeRates(score: string, oversFallback = '', chase?: { target?: number | null; ballLimit?: number | null }): RateSet {
   // A multi-innings aggregate cannot be divided by one innings' overs.
   if (/[&]/.test(score)) return { crr: null, rrr: null }
   const parsed = parseScoreText(score)
   if (!parsed) return { crr: null, rrr: null }
   const ctx = parseScoreContext(score)
   const balls = ctx.balls ?? (oversFallback ? oversToBalls(oversFallback) : null)
-  if (balls === null || balls <= 0) return { crr: null, rrr: null }
-  const crr = (parsed.runs * 6) / balls
+  if (balls === null) return { crr: null, rrr: null }
+  const crr = balls > 0 ? (parsed.runs * 6) / balls : null
+  const target = chase?.target ?? ctx.target
+  const ballLimit = chase?.ballLimit ?? ctx.allowanceBalls
 
   let rrr: number | null = null
-  if (ctx.target !== null && ctx.allowanceBalls !== null) {
-    const remainingRuns = ctx.target - parsed.runs
-    const remainingBalls = ctx.allowanceBalls - balls
+  if (target != null && ballLimit != null && Number.isInteger(target) && target > 0 && Number.isInteger(ballLimit) && ballLimit > 0 && parsed.wickets !== 10) {
+    const remainingRuns = target - parsed.runs
+    const remainingBalls = ballLimit - balls
     // Chase already won, or the innings is over: required rate is meaningless.
     if (remainingRuns > 0 && remainingBalls > 0) rrr = (remainingRuns * 6) / remainingBalls
   }
