@@ -65,6 +65,5 @@ export function MatchStatistics({ match, scorecard }: { match: MatchView; scorec
       const sixes = scorecard.coverageLevel === 'full' && inn.batsmen.every(b => b.sixes !== null) ? inn.batsmen.reduce((n,b)=>n+(b.sixes || 0),0) : null
       return <div className="rounded border border-edge p-3" key={inn.inningsId}><h4 className="text-sm font-bold">{inn.team} · innings {inn.inningsId}</h4><p className="my-2 text-xs">Fours: {inn.batsmen.length ? fours ?? 'Not supplied' : 'Not supplied'} · Sixes: {inn.batsmen.length ? sixes ?? 'Not supplied' : 'Not supplied'} · Extras: {inn.extras?.total ?? 'Not supplied'}</p><Partnerships rows={inn.partnerships} /></div>
     })}
-    <details className="text-xs text-slate-500"><summary className="cursor-pointer">Additional chart availability</summary><p className="mt-2">Wagon wheel, shot control and pitch maps: not supplied for this match.</p></details>
   </section>
 }

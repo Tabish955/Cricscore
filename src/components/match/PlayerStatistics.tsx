@@ -27,7 +27,6 @@ export function PlayerStatistics({ scorecard, provider = 'espn' }: { scorecard?:
       <div className="rounded-lg border border-edge p-3"><h4 className="text-sm font-bold">Bowling figures</h4>
         <label className="text-xs">Bowler <select className="m-2 max-w-full rounded border border-edge p-2" value={bowl ? String(bowl.id ?? inn.bowlers.indexOf(bowl)) : ''} onChange={e=>setBowler(e.target.value)}>{inn.bowlers.map((b,i)=><option key={b.id ?? i} value={String(b.id ?? i)}>{b.name}</option>)}</select></label>
         {bowl ? <><PlayerAvatar provider={provider} playerId={bowl.id} name={bowl.name} size={48} /><dl className="grid grid-cols-3 gap-3 text-xs">{[['Overs',bowl.overs],['Maidens',bowl.maidens],['Runs',bowl.runs],['Wickets',bowl.wickets],['Economy',bowl.economy],['Wides',bowl.wides]].map(([k,v])=><div key={String(k)}><dt className="text-slate-500">{k}</dt><dd className="text-lg font-bold tabular-nums">{v ?? '—'}</dd></div>)}</dl></> : <p className="text-xs">Bowling figures unavailable.</p>}
-        <p className="mt-3 text-xs text-slate-500">Pitch map: not supplied.</p>
       </div>
     </div>
     <p className="text-xs text-slate-500">Innings figures for the selected players, not a current-players indicator.</p>

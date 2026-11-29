@@ -35,7 +35,8 @@ export function FetchStatus({ lastOkMs, isFetching, isStale, onRefresh, compact 
         <button
           type="button"
           onClick={onRefresh}
-          className="min-h-[28px] rounded border border-edge bg-card px-2 py-1 font-semibold text-pine-800 shadow-sm transition-colors hover:border-brass hover:text-brass-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+          disabled={isFetching}
+          className="disabled:cursor-wait disabled:opacity-50 min-h-[28px] rounded border border-edge bg-card px-2 py-1 font-semibold text-pine-800 shadow-sm transition-colors hover:border-brass hover:text-brass-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
         >
           Refresh now
         </button>

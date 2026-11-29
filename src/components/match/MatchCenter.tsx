@@ -111,8 +111,10 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
   const listsPending = !liveQ.data && !recentQ.data && !upcomingQ.data && (liveQ.isPending || recentQ.isPending || upcomingQ.isPending)
 
   const seed = useMemo(() => {
+    // Keep exact detail URLs stable: arrival of a list must not change the
+    // request behind an unchanged query key. Lists enrich visuals only.
+    if (isEspn) return espnSeed(matchId, league ?? listMatch?.seriesId ?? null, date)
     if (listMatch) return listMatch
-    if (isEspn) return espnSeed(matchId, league, date)
     return genericSeed(provider, matchId)
   }, [listMatch, isEspn, matchId, league, date, provider])
 
@@ -120,15 +122,15 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
 
   // --- ESPN deep-dive queries (detail + scorecard poll fast while live) ---
   const detailQ = useQuery({
-    queryKey: ['match-detail', seed.key, league, date],
+    queryKey: ['match-detail', seed.key, seed.links.detail],
     enabled: isEspn && !!seed.links.detail,
-    queryFn: ({ signal }) => fetchMatchDetail(seed, signal),
+    queryFn: ({ signal }) => fetchMatchDetail({ ...seed, ...(listMatch ?? {}), links: seed.links }, signal),
     refetchInterval: query => (query.state.data?.data?.live ?? isLive) ? POLL.matchDetailLive : false,
     placeholderData: keepPreviousData,
   })
 
   const scorecardQ = useQuery({
-    queryKey: ['scorecard', 'v2-extended', seed.key, league, date],
+    queryKey: ['scorecard', 'v2-extended', seed.key, seed.links.scorecard],
     enabled: isEspn && !!seed.links.scorecard,
     queryFn: ({ signal }) => fetchScorecard(seed, signal),
     refetchInterval: (detailQ.data?.data?.live ?? isLive) ? POLL.scorecardLive : false,
@@ -224,7 +226,21 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
   const dateText = match.startDateMs ? `${formatMatchDate(match.startDateMs, { withYear: true })}${time ? ` · ${time}` : ''}` : match.startTimeText ?? null
   const lastOk = detailQ.dataUpdatedAt || liveQ.dataUpdatedAt || null
   const stale = (detailQ.isError && !!(detailQ.data ?? listMatch)) || (liveQ.isError && !liveQ.data)
-  const refreshAll = () => { void detailQ.refetch(); void scorecardQ.refetch(); void liveQ.refetch(); void recentQ.refetch(); void upcomingQ.refetch() }
+  const refreshGate = useRef(0)
+  const refreshAll = () => {
+    // Do not cancel/restart an in-flight snapshot, or launch five competing
+    // feeds on every click. Keep automatic polling and the last good score.
+    if (Date.now() - refreshGate.current < 5000) return
+    refreshGate.current = Date.now()
+    if (isEspn) {
+      void detailQ.refetch({ cancelRefetch: false })
+      void scorecardQ.refetch({ cancelRefetch: false })
+    } else {
+      void liveQ.refetch({ cancelRefetch: false })
+      void recentQ.refetch({ cancelRefetch: false })
+      void upcomingQ.refetch({ cancelRefetch: false })
+    }
+  }
 
   const headerMatch: MatchView = match
 
@@ -429,7 +445,7 @@ export function OverviewNotices({ match, canDeepDive }: { match: MatchView; canD
           <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Match details</h2>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
             <dt className="text-slate-400">Status</dt><dd className="font-semibold text-slate-800">{match.status || 'Not supplied'}</dd>
-            <dt className="text-slate-400">Venue</dt><dd className="font-semibold text-slate-800">{venue || 'Venue not supplied'}</dd>
+            <dt className="text-slate-400">Venue</dt><dd className="font-semibold text-slate-800">{venue || 'Venue not supplied'}{match.venueCapacity ? ` · Capacity: ${match.venueCapacity}` : ''}</dd>
             <dt className="text-slate-400">Start</dt><dd className="font-semibold text-slate-800 tabular">{match.startDateMs ? formatMatchDate(match.startDateMs, { withYear: true }) : match.startTimeText ?? 'Not supplied'}</dd>
             <dt className="text-slate-400">Format</dt><dd className="font-semibold text-slate-800">{match.format || 'Unknown'}</dd>
             <dt className="text-slate-400">Series</dt><dd className="font-semibold text-slate-800">{match.seriesName || 'Not supplied'}</dd>

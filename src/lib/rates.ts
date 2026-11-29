@@ -70,9 +70,13 @@ export function formatRate(rate: number | null): string {
 }
 
 /** Provider innings IDs beat array order. Ambiguous multi-row feeds are omitted. */
-export function currentInningsScore<T extends { inningsId?: number | null }>(scores: readonly T[]): T | null {
+export function currentInningsScore<T extends { inningsId?: number | null; score?: string }>(scores: readonly T[]): T | null {
   if (scores.length === 1) return scores[0]!
-  if (!scores.length || scores.some(s => !Number.isInteger(s.inningsId) || s.inningsId! <= 0)) return null
+  if (!scores.length) return null
+  if (scores.some(s => !Number.isInteger(s.inningsId) || s.inningsId! <= 0)) {
+    const chases = scores.filter(s => parseScoreContext(s.score ?? '').target !== null)
+    return chases.length === 1 ? chases[0]! : null
+  }
   const latest = Math.max(...scores.map(s => s.inningsId!))
   const hits = scores.filter(s => s.inningsId === latest)
   return hits.length === 1 ? hits[0]! : null

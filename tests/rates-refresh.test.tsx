@@ -24,3 +24,8 @@ it('can show required rate before first legal ball, while CRR is undefined',()=>
   expect(screen.getByText(/RRR/).textContent).toContain('4.34')
   expect(screen.queryByText(/CRR/)).toBeNull()
 })
+
+it('first list render identifies the chase from explicit target without innings IDs',()=>{
+  render(<RatesLine scores={[{team:'PAK-A',teamId:'2938',score:'216/9',overs:'',declared:false,inningsId:null,target:null,ballLimit:null},{team:'SL-A',teamId:'3590',score:'112/2 (17.5/50 ov, target 217)',overs:'',declared:false,inningsId:null,target:null,ballLimit:null}]} />)
+  expect(screen.getByText(/RRR/).textContent).toContain('3.26')
+})

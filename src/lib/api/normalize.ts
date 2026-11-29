@@ -68,6 +68,7 @@ export interface MatchView {
   format: string
   venueGround: string
   venueCity: string
+  venueCapacity?: string | null
   venueCountry: string
   startDateMs: number | null
   endDateMs: number | null
@@ -281,6 +282,7 @@ export function normalizeMatch(rawInput: unknown, feedCategory?: string): MatchV
     venueGround: str(raw.venue?.ground),
     venueCity: str(raw.venue?.city),
     venueCountry: str(raw.venue?.country),
+    venueCapacity: raw.venue?.capacity != null ? str(raw.venue.capacity) : null,
     startDateMs: parseEpochMs(raw.startDate),
     endDateMs: parseEpochMs(raw.endDate),
     startTimeText: str(raw.startTimeText) || null,
@@ -391,6 +393,7 @@ export function normalizeMatchDetail(json: unknown, listFallback?: MatchView | n
     venueGround: str(raw.venue?.ground) || listFallback?.venueGround || '',
     venueCity: str(raw.venue?.city) || listFallback?.venueCity || '',
     venueCountry: str(raw.venue?.country) || listFallback?.venueCountry || '',
+    venueCapacity: raw.venue?.capacity != null ? str(raw.venue.capacity) : listFallback?.venueCapacity ?? null,
     startDateMs: parseEpochMs(raw.startDate) ?? listFallback?.startDateMs ?? null,
     endDateMs: listFallback?.endDateMs ?? null,
     startTimeText: listFallback?.startTimeText ?? null,

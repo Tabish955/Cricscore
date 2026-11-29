@@ -25,6 +25,7 @@ const ALLOWED_HOSTS = new Set([
   'img2.hscicdn.com',
   'img3.hscicdn.com',
   'static.cricbuzz.com',
+  'cricketvectors.akamaized.net',
   'flagcdn.com',
   'i.cricbuzz.com',
 ])

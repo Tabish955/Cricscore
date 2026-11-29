@@ -10,6 +10,6 @@ it('changes batter scoring mix on selection and does not fabricate spatial chart
   expect(screen.getByRole('img').getAttribute('aria-label')).toContain('Sixes: 6 runs')
   fireEvent.change(screen.getByLabelText('Batter'),{target:{value:'2'}})
   expect(screen.getByRole('img').getAttribute('aria-label')).toContain('Other bat runs: 1 runs')
-  expect(screen.getByText(/Pitch map: not supplied/)).toBeTruthy()
+  expect(screen.queryByText(/Pitch map: not supplied/)).toBeNull()
   expect(screen.getByText(/not a current-players indicator/)).toBeTruthy()
 })

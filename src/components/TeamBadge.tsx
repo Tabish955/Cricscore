@@ -42,7 +42,7 @@ export interface TeamBadgeProps {
   className?: string
 }
 
-const SIZES = { xs: 24, sm: 32, md: 40, lg: 64, xl: 88 } as const
+const SIZES = { xs: 16, sm: 20, md: 24, lg: 28, xl: 32 } as const
 
 export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighResUrl, size = 'md', className = '' }: TeamBadgeProps) {
   const px = SIZES[size]
@@ -58,7 +58,7 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighRe
     const feedUrl = imageUrl && /^https:\/\//i.test(imageUrl) ? imageUrl : null
     const flag = flagUrl && /^https:\/\//i.test(flagUrl) ? flagUrl : null
     const registryUrl = assetCache.map?.get(assetKey) ?? null
-    // An explicit verified national flag may fill the circular national slot.
+    // An explicit verified national flag may fill the rectangular national slot.
     // Clubs (no flagUrl) retain their exact existing crest chain.
     if (flagHighResUrl && /^https:\/\//i.test(flagHighResUrl) && flag) list.push({ src: proxyFeed(flagHighResUrl), isFlag: true })
     if (feedUrl) list.push({ src: feedUrl, isFlag: false })

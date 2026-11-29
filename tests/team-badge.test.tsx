@@ -84,5 +84,5 @@ it('fills rectangular flag slot from a feed-provided sharp image without client 
   expect(html).toContain(encodeURIComponent('https://flagcdn.com/w320/in.png'))
   expect(html).toContain('object-fit:contain')
   expect(html).toContain('overflow-hidden rounded-sm')
-  expect(html).toContain('width:60px;height:40px')
+  expect(html).toContain('width:36px;height:24px')
 })
