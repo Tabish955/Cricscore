@@ -87,7 +87,7 @@ function genericSeed(provider: string, matchId: string): MatchView {
   return { ...espnSeed(matchId, null, null), key: `${provider}:${matchId}`, provider: provider as MatchView['provider'], source: provider, links: { detail: null, scorecard: null, commentary: null, squads: null, upstream: null } }
 }
 
-export function MatchCenter({ provider, matchId, league, date, tab }: { provider: 'espn' | 'crex' | 'cb'; matchId: string; league: string | null; date: string | null; tab: string }) {
+export function MatchCenter({ provider, matchId, league, date, tab }: { provider: 'espn' | 'crex' | 'cb' | 'cricinfo'; matchId: string; league: string | null; date: string | null; tab: string }) {
   const router = useRouter()
   const online = useOnlineStatus()
   const activeTab: TabId = (TAB_DEFS.some((t) => t.id === tab) ? tab : 'overview') as TabId
@@ -336,6 +336,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
         </CoverageNote>
       ) : null}
 
+      {provider === 'crex' && match.links.upstream && /^https:\/\//.test(match.links.upstream) ? <a className="text-sm font-semibold underline" href={match.links.upstream!} target="_blank" rel="noopener noreferrer">Open provider match details ↗</a> : null}
       {/* Panels */}
       {activeTab === 'statistics' ? (canDeepDive ? <MatchStatistics match={match} scorecard={scorecardQ.data?.data} /> : <LimitedCoverage what="match statistics" />) : null}
       {activeTab === 'overview' ? (

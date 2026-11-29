@@ -22,6 +22,6 @@ export default async function MatchPage({
   const date = first(sp.date)
   const tab = first(sp.tab)
   // Provider is route-scoped; distrust anything else.
-  const safeProvider = provider === 'espn' || provider === 'crex' || provider === 'cb' ? provider : 'cb'
+  const safeProvider = provider === 'espn' || provider === 'crex' || provider === 'cb' || provider === 'cricinfo' ? provider : 'cb'
   return <MatchCenter provider={safeProvider} matchId={id} league={league ?? null} date={date ?? null} tab={tab ?? 'overview'} />
 }

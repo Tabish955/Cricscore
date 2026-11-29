@@ -86,3 +86,10 @@ it('fills rectangular flag slot from a feed-provided sharp image without client 
   expect(html).toContain('overflow-hidden rounded-sm')
   expect(html).toContain('width:36px;height:24px')
 })
+
+it('contains non-flag crest images in the same rectangular slot without circular clipping',()=>{
+ const html=renderToString(createElement(TeamBadge,{assetKey:'espn:387',name:'New South Wales',imageUrl:'https://a.espncdn.com/i/teamlogos/cricket/500/387.png'}))
+ expect(html).toContain('width:100%;height:100%;max-width:100%;max-height:100%')
+ expect(html).toContain('object-position:center')
+ expect(html).not.toMatch(/class="[^"]*absolute[^"]*rounded-full/)
+})

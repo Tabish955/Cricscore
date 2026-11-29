@@ -330,3 +330,14 @@ describe('match detail normalization', () => {
     expect(detail).toBe(fallback)
   })
 })
+
+it('keeps namespaces separate in the combined feed and hides unknown capacities', () => {
+  const matches = [
+    { matchId:'42',source:'espn-site',detail:'/espn/match/42?league=1',venue:{capacity:0} },
+    { matchId:'42',source:'espncricinfo',detail:'/cricinfo/match/42?seriesId=2',venue:{capacity:'0'} },
+    { matchId:'42',source:'cricbuzz-modern',detail:'/cb/match/42',venue:{capacity:50000} },
+  ]
+  const out=normalizeListPayload({success:true,result:{matches}},'live')
+  expect(out.matches.map(m=>m.key)).toEqual(['espn:42','cricinfo:42','cb:42'])
+  expect(out.matches.map(m=>m.venueCapacity)).toEqual([null,null,'50000'])
+})

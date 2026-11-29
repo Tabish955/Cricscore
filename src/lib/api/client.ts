@@ -111,7 +111,7 @@ export async function fetchList(kind: 'live' | 'recent' | 'upcoming', signal?: A
   if (isSampleMode()) {
     return { data: normalizeListPayload(sampleEnvelope(sampleListItems[kind], true), kind), fetchedAtMs: Date.now() }
   }
-  const json = await proxyGet(`/api/cricket/cb/${kind}`, signal)
+  const json = await proxyGet(`/api/cricket/matches/${kind}`, signal)
   return { data: normalizeListPayload(json, kind), fetchedAtMs: Date.now() }
 }
 

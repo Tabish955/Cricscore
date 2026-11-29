@@ -15,6 +15,7 @@ const PATH_PATTERNS: RegExp[] = [
   /^sources\/status$/,
   // Lists and search
   /^cb\/(live|recent|upcoming|search)$/,
+  /^matches\/(live|recent|upcoming)$/,
   /^espn\/(live|recent|upcoming)$/,
   /^crex\/(live|recent|upcoming)$/,
   /^espn\/player\/[1-9]\d{0,11}(\/summary)?$/,
@@ -105,11 +106,13 @@ export function isSafeExternalHref(link: string | null | undefined): boolean {
  * Derive the provider slug from an API-returned link or provider identity string.
  * Never trust the match ID alone – providers namespace IDs differently.
  */
-export function providerFromLinkOrSource(link: string | null | undefined, source: string | null | undefined): 'espn' | 'crex' | 'cb' {
-  const fromLink = typeof link === 'string' ? (link.match(/\/(espn|crex|cb)\//)?.[1] ?? null) : null
+export function providerFromLinkOrSource(link: string | null | undefined, source: string | null | undefined): 'espn' | 'crex' | 'cb' | 'cricinfo' {
+  const fromLink = typeof link === 'string' ? (link.match(/\/(espn|crex|cb|cricinfo)\//)?.[1] ?? null) : null
+  if (fromLink === 'cricinfo') return 'cricinfo'
   if (fromLink === 'espn' || fromLink === 'crex' || fromLink === 'cb') return fromLink
   const s = (source ?? '').toLowerCase()
   if (s.startsWith('crex')) return 'crex'
+  if (s === 'espncricinfo') return 'cricinfo'
   if (s.startsWith('espn')) return 'espn'
   return 'cb'
 }

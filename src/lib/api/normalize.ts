@@ -23,7 +23,7 @@ import {
 } from './schema'
 import { providerFromLinkOrSource, toProxyUrl } from './allowlist'
 
-export type Provider = 'espn' | 'crex' | 'cb'
+export type Provider = 'espn' | 'crex' | 'cb' | 'cricinfo'
 
 export interface TeamView {
   id: string | null
@@ -122,6 +122,11 @@ export function parseEpochMs(v: unknown): number | null {
   if (n >= 1e12) return n
   if (n >= 1e9) return Math.round(n * 1000)
   return null
+}
+
+function positiveCapacity(v:unknown):string|null {
+  if(typeof v!=='string' && typeof v!=='number')return null
+  const n=Number(v);return Number.isFinite(n)&&n>0?String(n):null
 }
 
 function bool(v: unknown): boolean | null {
@@ -282,7 +287,7 @@ export function normalizeMatch(rawInput: unknown, feedCategory?: string): MatchV
     venueGround: str(raw.venue?.ground),
     venueCity: str(raw.venue?.city),
     venueCountry: str(raw.venue?.country),
-    venueCapacity: raw.venue?.capacity != null ? str(raw.venue.capacity) : null,
+    venueCapacity: positiveCapacity(raw.venue?.capacity),
     startDateMs: parseEpochMs(raw.startDate),
     endDateMs: parseEpochMs(raw.endDate),
     startTimeText: str(raw.startTimeText) || null,
@@ -393,7 +398,7 @@ export function normalizeMatchDetail(json: unknown, listFallback?: MatchView | n
     venueGround: str(raw.venue?.ground) || listFallback?.venueGround || '',
     venueCity: str(raw.venue?.city) || listFallback?.venueCity || '',
     venueCountry: str(raw.venue?.country) || listFallback?.venueCountry || '',
-    venueCapacity: raw.venue?.capacity != null ? str(raw.venue.capacity) : listFallback?.venueCapacity ?? null,
+    venueCapacity: positiveCapacity(raw.venue?.capacity) ?? positiveCapacity(listFallback?.venueCapacity),
     startDateMs: parseEpochMs(raw.startDate) ?? listFallback?.startDateMs ?? null,
     endDateMs: listFallback?.endDateMs ?? null,
     startTimeText: listFallback?.startTimeText ?? null,

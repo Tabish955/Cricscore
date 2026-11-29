@@ -91,7 +91,6 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighRe
   const shield = local?.kind === 'shield' ? local.shield : null
   const current = candidates[idx] ?? null
   const src = current?.src ?? null
-  const isFlag = current?.isFlag ?? false
   const width = Math.round(px * 1.5)
   const label = name || short || 'Unknown team'
   const hue = hueFromKey(assetKey || label)
@@ -115,7 +114,7 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighRe
   )
 
   return (
-    <span className={`relative inline-flex align-middle items-center justify-center shrink-0 overflow-hidden ${isFlag ? 'rounded-sm' : 'rounded-full'} ${className}`} style={{ width, height: px }}>
+    <span className={`relative inline-flex align-middle items-center justify-center shrink-0 overflow-hidden rounded-sm ${className}`} style={{ width, height: px }}>
       {monogram}
       {!src && shield ? (
         <span aria-hidden="true" className="absolute inset-0">
@@ -133,8 +132,8 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighRe
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          style={{ width, height: px, objectFit: 'contain', opacity: loadedSrc === src ? 1 : 0 }}
-          className={`mark-fade absolute inset-0 bg-card ${isFlag ? 'rounded-sm' : 'rounded-full'}`}
+          style={{ width: '100%', height: '100%', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', objectPosition: 'center', display: 'block', opacity: loadedSrc === src ? 1 : 0 }}
+          className={`mark-fade absolute inset-0 bg-card rounded-sm`}
           onLoad={() => setLoadedSrc(src)}
           onError={() => setIdx((i) => i + 1)}
         />
