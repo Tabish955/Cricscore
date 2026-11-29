@@ -440,6 +440,15 @@ export function OverviewNotices({ match, canDeepDive }: { match: MatchView; canD
   const venue = venueLine(match.venueGround, match.venueCity, match.venueCountry)
   return (
     <div className="flex flex-col gap-3">
+      <section aria-label="Venue details" className="rounded-xl border border-edge bg-card p-4">
+        <h2 className="text-sm font-bold">Venue details</h2>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">
+          <dt>Stadium</dt><dd>{match.venueGround || 'Not supplied'}</dd>
+          <dt>City</dt><dd>{match.venueCity || 'Not supplied'}</dd>
+          <dt>Country</dt><dd>{match.venueCountry || 'Not supplied'}</dd>
+          <dt>Capacity</dt><dd>{match.venueCapacity || 'Not supplied'}</dd>
+        </dl>
+      </section>
       <div className="grid gap-3 md:grid-cols-2">
         <section className="rounded-xl border border-edge bg-card p-4">
           <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Match details</h2>

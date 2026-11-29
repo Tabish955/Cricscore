@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, within } from '@testing-library/react'
 import { normalizeMatchDetail } from '@/lib/api/normalize'
 import { OverviewNotices } from '@/components/match/MatchCenter'
 afterEach(cleanup)
@@ -11,6 +11,10 @@ it('retains published metadata and renders it instead of the obsolete blanket no
   expect(screen.getByText('First Umpire, Second Umpire')).toBeTruthy()
   expect(screen.getByText('TV Official')).toBeTruthy()
   expect(match.venueCapacity).toBe('13000')
+  const venue=within(screen.getByRole('region',{name:'Venue details'}))
+  expect(venue.getByText('Published Stadium')).toBeTruthy()
+  expect(venue.getByText('Doha')).toBeTruthy()
+  expect(venue.getByText('13000')).toBeTruthy()
   expect(screen.queryByText(/What this page can show/)).toBeNull()
   expect(screen.queryByText(/not shown/)).toBeNull()
 })

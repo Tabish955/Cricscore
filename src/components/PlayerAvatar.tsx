@@ -4,13 +4,21 @@ import { QueryClientContext, useQuery } from '@tanstack/react-query'
 import { parseCareerProfile } from './PlayerCareer'
 import { isSampleMode } from '@/lib/sample/mode'
 
-// Bound full-profile discovery requests across visible squad/scorecard widgets.
+// Bound lightweight identity/portrait discovery requests across visible squad/scorecard widgets.
 let active = 0
 const waiting: Array<() => void> = []
 async function bounded<T>(read: () => Promise<T>): Promise<T> {
-  if (active >= 3) await new Promise<void>(resolve => waiting.push(resolve))
+  if (active >= 6) await new Promise<void>(resolve => waiting.push(resolve))
   active++
   try { return await read() } finally { active--; waiting.shift()?.() }
+}
+// Slow fallback discovery never occupies the lightweight portrait queue.
+let careerActive=0
+const careerWaiting:Array<()=>void>=[]
+async function careerBounded<T>(read:()=>Promise<T>):Promise<T>{
+  if(careerActive>=2)await new Promise<void>(resolve=>careerWaiting.push(resolve))
+  careerActive++
+  try{return await read()}finally{careerActive--;careerWaiting.shift()?.()}
 }
 export function PlayerAvatar({ provider = 'espn', playerId, name, size = 32 }: { provider?: string; playerId: string | null; name: string; size?: number }) {
   const client = useContext(QueryClientContext)
@@ -31,14 +39,22 @@ function Portrait({ id, size }: { id: string; size: number }) {
     const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setVisible(true);observer.disconnect()}},{rootMargin:'100px'})
     observer.observe(node);return ()=>observer.disconnect()
   },[])
-  const q=useQuery({queryKey:['player-profile','espn',id],enabled:visible,staleTime:3600000,retry:0,
+  const q=useQuery({queryKey:['player-summary','espn',id],enabled:visible,staleTime:3600000,retry:0,
     queryFn:({signal})=>bounded(async()=>{
       signal.throwIfAborted()
-      const r=await fetch(`/api/cricket/espn/player/${id}`,{signal,cache:'no-store'})
+      const r=await fetch(`/api/cricket/espn/player/${id}/summary`,{signal,cache:'no-store'})
       if(!r.ok)throw Error('Portrait unavailable')
       return parseCareerProfile(await r.json(),id)
     })})
-  const src=q.data?.imageUrl ? `/api/team-logo/feed?u=${encodeURIComponent(q.data.imageUrl)}` : null
+  const fallback=useQuery({queryKey:['player-profile','espn',id],enabled:visible && q.isSuccess && !q.data?.imageUrl,staleTime:3600000,retry:0,
+    queryFn:({signal})=>careerBounded(async()=>{
+      signal.throwIfAborted()
+      const r=await fetch(`/api/cricket/espn/player/${id}`,{signal,cache:'no-store'})
+      if(!r.ok)throw Error('Fallback portrait unavailable')
+      return parseCareerProfile(await r.json(),id)
+    })})
+  const imageUrl=q.data?.imageUrl || fallback.data?.imageUrl
+  const src=imageUrl ? `/api/team-logo/feed?u=${encodeURIComponent(imageUrl)}` : null
   return <span ref={ref} className="absolute inset-0">{src && failed!==src ? (
     // eslint-disable-next-line @next/next/no-img-element -- same-origin bounded image proxy
     <img key={src} src={src} alt="" width={size} height={size} className="h-full w-full object-cover" loading="lazy" onError={()=>setFailed(src)} />

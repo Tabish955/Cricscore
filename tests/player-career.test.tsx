@@ -34,13 +34,13 @@ it('allowlists only bounded numeric ESPN profile paths', () => {
   for (const path of ['espn/player/0', 'espn/player/abc', 'cb/player/300631', 'espn/player/300631/bio']) expect(checkUpstreamPath(path, '').ok).toBe(false)
 })
 it('loads profile independently when match context is absent and removes obsolete notice', async () => {
-  const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload()), { status: 200 })); vi.stubGlobal('fetch', fetcher)
+  const fetcher = vi.fn().mockImplementation(async()=>new Response(JSON.stringify(payload()), { status: 200 })); vi.stubGlobal('fetch', fetcher)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
   const view = render(<QueryClientProvider client={client}><PlayerObserved provider="espn" playerId="300631" name="Kusal Perera" matchId="" league="" date="" /></QueryClientProvider>)
   expect(await screen.findByText('Read biography from Cricbuzz')).toBeTruthy()
   expect(screen.queryByText(/does not currently request biography/)).toBeNull()
   expect(fetcher).toHaveBeenCalledWith('/api/cricket/espn/player/300631', expect.objectContaining({ cache: 'no-store' }))
-  expect(fetcher).toHaveBeenCalledTimes(1); view.unmount(); client.clear()
+  expect(fetcher).toHaveBeenCalledTimes(2); view.unmount(); client.clear()
 })
 it('unsupported providers do not send profile requests', () => {
   const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher)
@@ -79,4 +79,12 @@ it('accepts attributed Cricbuzz team names without inventing provider IDs', () =
   expect(p.teams?.[0]?.id).toBeNull()
   raw.result.player.teams[0]!.sourceUrl = 'https://evil.test/'
   expect(parseCareerProfile(raw, '300631').teams).toHaveLength(0)
+})
+it('renders cached lightweight identity while career lookup is still pending', async()=>{
+  vi.stubGlobal('fetch',vi.fn((url:string)=>url.endsWith('/summary') ? Promise.resolve(new Response(JSON.stringify(payload()))) : new Promise(()=>{})))
+  const client=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0}}})
+  const view=render(<QueryClientProvider client={client}><PlayerCareer provider="espn" playerId="300631" /></QueryClientProvider>)
+  expect(await screen.findByText('Loading biography and career statistics…')).toBeTruthy()
+  expect(screen.getAllByText(/Kusal Perera/).length).toBeGreaterThan(0)
+  view.unmount();client.clear()
 })

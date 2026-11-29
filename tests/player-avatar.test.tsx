@@ -15,7 +15,7 @@ it('loads visible widgets without profile navigation, deduplicates requests and 
   const view=render(<QueryClientProvider client={client}><PlayerAvatar playerId="253802" name="Virat Kohli" /><PlayerAvatar playerId="253802" name="Virat Kohli" /></QueryClientProvider>)
   await waitFor(()=>expect(view.container.querySelectorAll('img')).toHaveLength(2))
   expect(fetcher).toHaveBeenCalledTimes(1)
-  expect(fetcher.mock.calls[0]![0]).toBe('/api/cricket/espn/player/253802')
+  expect(fetcher.mock.calls[0]![0]).toBe('/api/cricket/espn/player/253802/summary')
   fireEvent.error(view.container.querySelector('img')!)
   expect(view.container.querySelectorAll('img')).toHaveLength(1)
   expect(view.container.textContent).toContain('VK')

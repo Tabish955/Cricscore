@@ -16,7 +16,7 @@ function TeamRow({ m, team }: { m: MatchView; team: MatchView['team1'] }) {
   const hit = team ? scoreForTeam(m.scores, team) : null
   const disp = hit ? splitScoreForDisplay(hit.score) : null
   return (
-    <div className="flex items-center gap-3 py-2.5">
+    <div className="flex min-h-[60px] items-center gap-3 py-2.5">
       <TeamBadge
         assetKey={team?.id ? `${m.provider}:${team.id}` : `${m.provider}:${label}`}
         name={label}
@@ -29,10 +29,10 @@ function TeamRow({ m, team }: { m: MatchView; team: MatchView['team1'] }) {
         {label}
       </span>
       {hit ? (
-        <span key={hit.score + hit.overs} className="score-flash score-nums whitespace-nowrap font-display text-xl font-black text-pine-950">
+        <span key={hit.score + hit.overs} className="score-flash score-nums flex max-w-[46%] shrink-0 flex-col items-end whitespace-nowrap font-display text-xl font-black text-pine-950">
           {disp!.main}
           {hit.declared ? <span title="declared">*</span> : null}
-          {hit.overs ? <span className="ml-1 align-baseline font-sans text-[10px] font-medium text-slate-500">({hit.overs} ov)</span> : disp!.sub ? <span className="score-nums ml-1 align-baseline font-sans text-[9.5px] font-medium text-slate-500">{disp!.sub}</span> : null}
+          {hit.overs ? <span className="mt-1 block font-sans text-[10px] font-medium text-slate-500">({hit.overs} ov)</span> : disp!.sub ? <span className="score-nums mt-1 block font-sans text-[9.5px] font-medium text-slate-500">{disp!.sub}</span> : null}
         </span>
       ) : null}
     </div>

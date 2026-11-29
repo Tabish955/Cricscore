@@ -92,7 +92,7 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighRe
   const current = candidates[idx] ?? null
   const src = current?.src ?? null
   const isFlag = current?.isFlag ?? false
-  const width = isFlag ? Math.round(px * 1.5) : px
+  const width = Math.round(px * 1.5)
   const label = name || short || 'Unknown team'
   const hue = hueFromKey(assetKey || label)
 
@@ -115,7 +115,7 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighRe
   )
 
   return (
-    <span className={`relative inline-block shrink-0 overflow-hidden ${isFlag ? 'rounded-sm' : 'rounded-full'} ${className}`} style={{ width, height: px }}>
+    <span className={`relative inline-flex align-middle items-center justify-center shrink-0 overflow-hidden ${isFlag ? 'rounded-sm' : 'rounded-full'} ${className}`} style={{ width, height: px }}>
       {monogram}
       {!src && shield ? (
         <span aria-hidden="true" className="absolute inset-0">

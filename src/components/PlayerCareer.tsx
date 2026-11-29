@@ -85,6 +85,12 @@ export function CareerProfileContent({ profile: p }: { profile: Profile }) {
 export function PlayerCareer({ provider, playerId }: { provider: string; playerId: string }) {
   const sample = isSampleMode()
   const supported = provider === 'espn' && /^[1-9]\d{0,11}$/.test(playerId)
+  const summary = useQuery({queryKey:['player-summary',provider,playerId],enabled:supported && !sample,staleTime:3600000,retry:0,
+    queryFn:async({signal})=>{
+      const r=await fetch(`/api/cricket/espn/player/${playerId}/summary`,{cache:'no-store',signal})
+      if(!r.ok)throw new Error('Player summary unavailable')
+      return parseCareerProfile(await r.json(),playerId)
+    }})
   const q = useQuery({ queryKey: ['player-profile', provider, playerId], enabled: supported && !sample, staleTime: 3600000, retry: 1,
     queryFn: async ({ signal }) => {
       const r = await fetch(`/api/cricket/espn/player/${playerId}`, { cache: 'no-store', signal })
@@ -92,7 +98,9 @@ export function PlayerCareer({ provider, playerId }: { provider: string; playerI
       return parseCareerProfile(await r.json(), playerId)
     } })
   if (sample || !supported) return <p className="text-xs text-slate-500">Player career profiles are not available for this provider or sample mode.</p>
+  if (q.isPending && summary.data) return <><CareerProfileContent profile={summary.data} /><p role="status" className="text-xs text-slate-500">Loading biography and career statistics…</p></>
   if (q.isPending) return <p className="text-xs text-slate-500" role="status">Fetching player profile…</p>
+  if (!q.data && summary.data) return <CareerProfileContent profile={summary.data} />
   if (!q.data) return <section aria-label="Profile unavailable" className="rounded-xl border border-edge bg-card p-4 text-xs"><p>Player profile temporarily unavailable. Match performance is independent; no career data has been substituted.</p><button className="mt-2 underline" type="button" onClick={() => q.refetch()}>Retry profile</button></section>
   return <CareerProfileContent profile={q.data} />
 }

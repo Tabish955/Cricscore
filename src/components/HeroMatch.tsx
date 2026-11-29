@@ -10,6 +10,33 @@ import { StatusBadge } from './StatusBadge'
 import { FavoriteMatchButton } from './FavoriteToggle'
 import { splitScoreForDisplay, scoreForTeam } from '@/lib/score'
 
+function TeamBlock({ match, team, score }: { match: MatchView; team: MatchView['team1']; score: ReturnType<typeof scoreForTeam> }) {
+    const label = team?.name ?? 'Team not supplied'
+    const disp = score ? splitScoreForDisplay(score.score) : null
+    return (
+      <div className="flex min-w-0 items-center min-h-[76px] gap-4 border-b border-white/10 py-3 last:border-b-0">
+        <TeamBadge
+          assetKey={team?.id ? `${match.provider}:${team.id}` : `${match.provider}:${label}`}
+          name={label}
+          short={team?.short ?? ''}
+          imageUrl={team?.imageUrl ?? null}
+          flagUrl={team?.flagUrl} flagHighResUrl={team?.flagHighResUrl}
+          size="lg"
+        />
+        <p className="flex min-w-0 flex-1 items-center gap-2 truncate text-lg font-bold text-[#f5f0e4] sm:text-xl" title={label}>{label}</p>
+        {score ? (
+          <p className="score-nums flex max-w-[48%] shrink-0 flex-col items-end whitespace-nowrap text-right font-display text-4xl font-black leading-none tracking-tight text-white sm:text-5xl">
+            {disp!.main}
+            {score.overs ? <span className="mt-1 block font-sans text-[10px] font-semibold text-[#9db4a4]">({score.overs} ov)</span> : disp!.sub ? <span className="mt-1 block font-sans text-[10px] font-semibold text-[#9db4a4]">{disp!.sub}</span> : null}
+          </p>
+        ) : (
+          <p className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8aa392]">To bat</p>
+        )}
+      </div>
+    )
+  }
+
+
 /**
  * Featured live match – the scoreboard hero pinned above the grid.
  * Big tabular figures, marks, verdict in serif italic, one CTA.
@@ -26,31 +53,6 @@ export function HeroMatch({ match }: { match: MatchView }) {
   const venue = venueLine(match.venueGround, match.venueCity, match.venueCountry)
   const dateText = match.startDateMs ? `${formatMatchDate(match.startDateMs)}${time ? ` · ${time}` : ''}` : match.startTimeText ?? ''
 
-  const TeamBlock = ({ team, score }: { team: MatchView['team1']; score: ReturnType<typeof scoreForTeam> }) => {
-    const label = team?.name ?? 'Team not supplied'
-    const disp = score ? splitScoreForDisplay(score.score) : null
-    return (
-      <div className="flex min-w-0 items-center gap-4 border-b border-white/10 py-3 last:border-b-0">
-        <TeamBadge
-          assetKey={team?.id ? `${match.provider}:${team.id}` : `${match.provider}:${label}`}
-          name={label}
-          short={team?.short ?? ''}
-          imageUrl={team?.imageUrl ?? null}
-          flagUrl={team?.flagUrl} flagHighResUrl={team?.flagHighResUrl}
-          size="lg"
-        />
-        <p className="flex min-w-0 flex-1 items-center gap-2 truncate text-lg font-bold text-[#f5f0e4] sm:text-xl" title={label}>{label}</p>
-        {score ? (
-          <p className="score-nums whitespace-nowrap text-right font-display text-4xl font-black leading-none tracking-tight text-white sm:text-5xl">
-            {disp!.main}
-            {score.overs ? <span className="ml-2 align-baseline font-sans text-xs font-semibold text-[#9db4a4]">({score.overs} ov)</span> : disp!.sub ? <span className="ml-2 align-baseline font-sans text-xs font-semibold text-[#9db4a4]">{disp!.sub}</span> : null}
-          </p>
-        ) : (
-          <p className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8aa392]">To bat</p>
-        )}
-      </div>
-    )
-  }
 
   return (
     <section aria-label={`Featured match: ${match.teams || 'live match'}`} className="card-in overflow-hidden rounded-2xl border border-brass/40 bg-pine-950 shadow-lift">
@@ -68,8 +70,8 @@ export function HeroMatch({ match }: { match: MatchView }) {
       <Link href={href} className="block px-5 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brass-light">
         {match.live ? <div className="mb-1 sm:mb-2"><RatesLine scores={match.scores} /></div> : null}
         <div className="flex flex-col">
-          <TeamBlock team={t1} score={s1} />
-          <TeamBlock team={t2} score={s2} />
+          <TeamBlock match={match} team={t1} score={s1} />
+          <TeamBlock match={match} team={t2} score={s2} />
         </div>
         {match.status ? (
           <p className="mt-4 border-t border-white/10 pt-3.5 font-display text-lg italic leading-snug text-brass-light" title={match.status}>

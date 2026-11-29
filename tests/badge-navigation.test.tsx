@@ -36,3 +36,11 @@ it('does not borrow across providers or ambiguous team IDs', () => {
   list.team1!.imageUrl = 'https://a.espncdn.com/india.png'
   expect(reconcileMatchAssets(detail, list).team1!.imageUrl).toBeNull()
 })
+
+it('keeps slot dimensions unchanged through flag failures, crests and initials',()=>{
+ const v=render(<TeamBadge assetKey="espn:6" name="India" flagUrl="https://flagcdn.com/w40/in.png" imageUrl="https://a.espncdn.com/i/teamlogos/cricket/500/6.png" />)
+ const slot=v.container.firstElementChild as HTMLElement
+ const dimensions=slot.getAttribute('style')
+ for(let i=0;i<4;i++){const img=v.container.querySelector('img');if(img)fireEvent.error(img)}
+ expect(slot.getAttribute('style')).toBe(dimensions)
+})
