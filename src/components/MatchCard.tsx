@@ -11,12 +11,12 @@ import { FavoriteMatchButton } from './FavoriteToggle'
 import { splitScoreForDisplay, scoreForTeam } from '@/lib/score'
 
 function TeamRow({ m, team }: { m: MatchView; team: MatchView['team1'] }) {
-  const label = team?.name ?? 'Team not supplied'
+  const label = team?.name ?? 'Team to be confirmed'
   const short = team?.short ?? ''
   const hit = team ? scoreForTeam(m.scores, team) : null
   const disp = hit ? splitScoreForDisplay(hit.score) : null
   return (
-    <div className="flex min-h-[60px] items-center gap-3 py-2.5">
+    <div className="flex min-h-[58px] items-center gap-3 py-2.5">
       <TeamBadge
         assetKey={team?.id ? `${m.provider}:${team.id}` : `${m.provider}:${label}`}
         name={label}
@@ -29,7 +29,7 @@ function TeamRow({ m, team }: { m: MatchView; team: MatchView['team1'] }) {
         {label}
       </span>
       {hit ? (
-        <span key={hit.score + hit.overs} className="score-flash score-nums flex max-w-[46%] shrink-0 flex-col items-end whitespace-nowrap font-display text-xl font-black text-pine-950">
+        <span key={hit.score + hit.overs} className="score-flash score-nums flex max-w-[46%] shrink-0 flex-col items-end whitespace-nowrap font-display text-3xl font-black text-pine-950">
           {disp!.main}
           {hit.declared ? <span title="declared">*</span> : null}
           {hit.overs ? <span className="mt-1 block font-sans text-[10px] font-medium text-slate-500">({hit.overs} ov)</span> : disp!.sub ? <span className="score-nums mt-1 block font-sans text-[9.5px] font-medium text-slate-500">{disp!.sub}</span> : null}
@@ -58,19 +58,19 @@ export function MatchCard({ match, index }: { match: MatchView; index?: number }
   const unmatched = match.scores.filter((s) => !used.has(s.score + s.overs))
   const time = formatMatchTime(match.startDateMs)
   const venue = venueLine(match.venueGround, match.venueCity, match.venueCountry)
-  const dateText = match.startDateMs ? `${formatMatchDate(match.startDateMs)}${time ? ` · ${time}` : ''}` : match.startTimeText ?? 'Time not supplied'
+  const dateText = match.startDateMs ? `${formatMatchDate(match.startDateMs)}${time ? ` · ${time}` : ''}` : match.startTimeText ?? 'Time to be confirmed'
   const live = match.badge === 'live'
 
   return (
     <article
-      className={`group lift flex flex-col overflow-hidden rounded-2xl border shadow-card transition-shadow duration-200 hover:shadow-lift ${
-        live ? 'border-pine-700/30 border-l-4 border-l-brass bg-liveSoft' : 'border-edge bg-card'
+      className={`match-card group lift flex min-w-0 flex-col overflow-hidden rounded-lg border shadow-card transition-shadow duration-200 hover:shadow-lift ${
+        live ? 'border-edge bg-card' : 'border-edge bg-card'
       }`}
       aria-label={match.teams || 'Match'}
     >
       <div className="flex items-center gap-2 border-b border-edge/70 px-4 pb-2.5 pt-3.5">
-        <span className="min-w-0 truncate font-display text-[11px] font-semibold text-pine-900" title={match.seriesName}>
-          {match.seriesName || 'Series not supplied'}
+        <span className="min-w-0 truncate font-sans text-[11px] font-semibold text-pine-900" title={match.seriesName}>
+          {match.seriesName || 'Cricket match'}
         </span>
         {match.format ? (
           <span className="shrink-0 rounded border border-pine-800/30 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-pine-800">
@@ -105,7 +105,7 @@ export function MatchCard({ match, index }: { match: MatchView; index?: number }
           </div>
         ))}
         {match.status ? (
-          <p className="mt-2 font-display text-[13px] italic leading-snug text-pine-800" title={match.status}>
+          <p className="mt-2 font-sans text-xs font-medium leading-snug text-pine-800" title={match.status}>
             {match.status}
           </p>
         ) : null}

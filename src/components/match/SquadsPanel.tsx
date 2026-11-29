@@ -34,8 +34,8 @@ export function SquadsPanel({ view, provider = 'espn', team1 = null, team2 = nul
         })}
       </div>
       <CoverageNote>
-        Players flagged “XI” are the provider&apos;s published playing combination. Before line-ups are announced this list is the
-        provisional squad, not a confirmed XI. Roles/styles are as published — “Unknown” means the provider supplied no role.
+        Players marked “XI” are in the announced playing combination. Before line-ups are announced this list is the
+        provisional squad, not a confirmed XI. “Unknown” means the role is currently unavailable.
       </CoverageNote>
       <ul className="grid gap-1.5 sm:grid-cols-2">
         {current.players.map((p, i) => (

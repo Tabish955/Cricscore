@@ -45,7 +45,7 @@ export function SeriesDetail({ leagueId, initialDate }: { leagueId: string; init
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">League {leagueId}</p>
           <h1 className="text-xl font-black tracking-tight text-pine-900">Series scoreboard &amp; table</h1>
-          <p className="text-[11px] text-slate-500">Dated matches and published standings for this league. Not a season archive, not a complete fixture list.</p>
+          <p className="text-[11px] text-slate-500">Browse matchdays and standings for this competition.</p>
         </div>
         <Link href="/series" className="rounded-md border border-edge bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm hover:text-pine-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass">← All series</Link>
       </div>

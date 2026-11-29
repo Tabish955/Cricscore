@@ -9,11 +9,13 @@
     "start": "next start -H 0.0.0.0 -p 3000",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "design:audit": "node .agents/skills/saads-antiaislop/scripts/check.mjs src"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
     "@tanstack/react-query": "^5.62.0",
     "next": "^15.3.0",
     "react": "^19.0.0",

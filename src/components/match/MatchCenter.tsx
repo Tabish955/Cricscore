@@ -253,10 +253,10 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
       ) : null}
 
       {/* Scoreboard – sticky on larger screens; the score itself is the tappable moment */}
-      <section aria-label="Match score" className="z-30 rounded-2xl border border-pine-800 bg-pine-950 p-4 text-[#f5f0e4] shadow-card sm:sticky sm:top-[64px] sm:p-5">
+      <section aria-label="Match score" className="match-score z-30 rounded-lg border border-pine-800 bg-pine-950 p-4 text-[#f5f0e4] shadow-card lg:sticky lg:top-[72px] sm:p-5">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <div className="min-w-0 flex-1 basis-60">
-            {headerMatch.seriesName ? <p className="truncate text-[11px] font-bold uppercase tracking-[0.18em] text-brass-light">{headerMatch.seriesName}{headerMatch.format ? ` · ${headerMatch.format}` : ''}</p> : <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-light">{headerMatch.format || 'Series not supplied'}</p>}
+            {headerMatch.seriesName ? <p className="truncate text-[11px] font-bold uppercase tracking-[0.18em] text-[#e2e9f1]">{headerMatch.seriesName}{headerMatch.format ? ` · ${headerMatch.format}` : ''}</p> : <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#e2e9f1]">{headerMatch.format || 'Series not supplied'}</p>}
             <div className="mt-2 flex flex-col gap-1.5">
               {([1, 2] as const).map((side) => {
                 const team = side === 1 ? headerMatch.team1 : headerMatch.team2
@@ -291,7 +291,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
           </div>
         </div>
         {match.status ? <p className="mt-2.5 border-t border-white/10 pt-2.5 font-display text-[13px] font-semibold italic leading-snug text-emerald-200/90">{match.status}</p> : null}
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-[#a9bfb0]">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-[#bccbda]">
           {venue ? <span className="max-w-[60%] truncate" title={venue}>{venue}</span> : null}
           {dateText ? <span className="tabular">{dateText}</span> : null}
           <span className="ml-auto hidden text-[10px] text-[#718f7d] sm:inline">Tap a score to replay the latest ball</span>
@@ -336,7 +336,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
         </CoverageNote>
       ) : null}
 
-      {provider === 'crex' && match.links.upstream && /^https:\/\//.test(match.links.upstream) ? <a className="text-sm font-semibold underline" href={match.links.upstream!} target="_blank" rel="noopener noreferrer">Open provider match details ↗</a> : null}
+      {provider === 'crex' && match.links.upstream && /^https:\/\//.test(match.links.upstream) ? <a className="text-sm font-semibold underline" href={match.links.upstream!} target="_blank" rel="noopener noreferrer">Open full match details (external) ↗</a> : null}
       {/* Panels */}
       {activeTab === 'statistics' ? (canDeepDive ? <MatchStatistics match={match} scorecard={scorecardQ.data?.data} /> : <LimitedCoverage what="match statistics" />) : null}
       {activeTab === 'overview' ? (
@@ -413,7 +413,7 @@ function ScoreMomentButton({ match, side, moment, onOpen }: { match: MatchView; 
   const team = side === 1 ? match.team1 : match.team2
   const label = team?.name ?? ''
   const hit = scoreForTeam(match.scores, team ?? null)
-  if (!hit) return <span className="score-nums text-sm text-[#a9bfb0]">–</span>
+  if (!hit) return <span className="score-nums text-sm text-[#bccbda]">–</span>
   const disp = splitScoreForDisplay(hit.score)
   const fresh = moment?.side === side ? moment : null
   return (
@@ -423,10 +423,10 @@ function ScoreMomentButton({ match, side, moment, onOpen }: { match: MatchView; 
       aria-label={`${label} ${hit.score}${hit.overs ? `, ${hit.overs} overs` : ''}. Replay the latest ball.`}
       className="group relative -mx-1.5 rounded-lg px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-light"
     >
-      <span className={`score-nums flex items-baseline whitespace-nowrap font-display text-2xl font-black leading-none text-brass-light transition-transform duration-150 group-hover:scale-[1.04] group-hover:text-[#f5d98a] sm:text-[30px] ${fresh ? 'ball-ping' : ''}`}>
+      <span className={`score-nums flex items-baseline whitespace-nowrap font-display text-2xl font-black leading-none text-[#e2e9f1] transition-transform duration-150 group-hover:scale-[1.04] group-hover:text-[#ffffff] sm:text-[30px] ${fresh ? 'ball-ping' : ''}`}>
         {disp.main}
         {hit.declared ? '*' : ''}
-        {hit.overs ? <span className="score-nums ml-1.5 font-sans text-[11px] font-semibold text-[#a9bfb0]">({hit.overs} ov)</span> : disp.sub ? <span className="score-nums ml-1.5 font-sans text-[10px] font-semibold text-[#a9bfb0]">{disp.sub}</span> : null}
+        {hit.overs ? <span className="score-nums ml-1.5 font-sans text-[11px] font-semibold text-[#bccbda]">({hit.overs} ov)</span> : disp.sub ? <span className="score-nums ml-1.5 font-sans text-[10px] font-semibold text-[#bccbda]">{disp.sub}</span> : null}
       </span>
       {fresh ? (
         <span key={fresh.id} aria-hidden="true" className="burst-rise pointer-events-none absolute -top-3.5 left-1 rounded-md bg-brass-light px-1.5 py-0.5 text-[10px] font-black uppercase leading-none tracking-[0.12em] text-pine-950 shadow">
@@ -478,7 +478,7 @@ export function OverviewNotices({ match, canDeepDive }: { match: MatchView; canD
         </section>
       </div>
       {match.status ? null : (
-        <CoverageNote>Status text is not published for this match. Showing structural data only.</CoverageNote>
+        <CoverageNote>Match status is currently unavailable.</CoverageNote>
       )}
     </div>
   )
@@ -489,7 +489,7 @@ function LimitedCoverage({ what }: { what: string }) {
     <div className="rounded-xl border border-dashed border-amber-300 bg-amber-50/60 p-5 text-center">
       <p className="text-sm font-bold text-amber-900">Limited coverage: {what}</p>
       <p className="mt-1 text-xs text-slate-600">
-        {what[0]!.toUpperCase() + what.slice(1)} is not published for this fixture. It will not be invented or scraped to fill the gap.
+        {what[0]!.toUpperCase() + what.slice(1)} is currently unavailable for this fixture.
       </p>
     </div>
   )

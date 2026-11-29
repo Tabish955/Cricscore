@@ -11,7 +11,7 @@ import { FavoriteMatchButton } from './FavoriteToggle'
 import { splitScoreForDisplay, scoreForTeam } from '@/lib/score'
 
 function TeamBlock({ match, team, score }: { match: MatchView; team: MatchView['team1']; score: ReturnType<typeof scoreForTeam> }) {
-    const label = team?.name ?? 'Team not supplied'
+    const label = team?.name ?? 'Team to be confirmed'
     const disp = score ? splitScoreForDisplay(score.score) : null
     return (
       <div className="flex min-w-0 items-center min-h-[76px] gap-4 border-b border-white/10 py-3 last:border-b-0">
@@ -23,14 +23,14 @@ function TeamBlock({ match, team, score }: { match: MatchView; team: MatchView['
           flagUrl={team?.flagUrl} flagHighResUrl={team?.flagHighResUrl}
           size="lg"
         />
-        <p className="flex min-w-0 flex-1 items-center gap-2 truncate text-lg font-bold text-[#f5f0e4] sm:text-xl" title={label}>{label}</p>
+        <p className="flex min-w-0 flex-1 items-center gap-2 truncate text-lg font-bold text-[#ffffff] sm:text-xl" title={label}>{label}</p>
         {score ? (
-          <p className="score-nums flex max-w-[48%] shrink-0 flex-col items-end whitespace-nowrap text-right font-display text-4xl font-black leading-none tracking-tight text-white sm:text-5xl">
+          <p className="score-nums flex max-w-[48%] shrink-0 flex-col items-end whitespace-nowrap text-right font-display text-5xl font-black leading-none tracking-tight text-white sm:text-6xl">
             {disp!.main}
-            {score.overs ? <span className="mt-1 block font-sans text-[10px] font-semibold text-[#9db4a4]">({score.overs} ov)</span> : disp!.sub ? <span className="mt-1 block font-sans text-[10px] font-semibold text-[#9db4a4]">{disp!.sub}</span> : null}
+            {score.overs ? <span className="mt-1 block font-sans text-[10px] font-semibold text-[#bccbda]">({score.overs} ov)</span> : disp!.sub ? <span className="mt-1 block font-sans text-[10px] font-semibold text-[#bccbda]">{disp!.sub}</span> : null}
           </p>
         ) : (
-          <p className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8aa392]">To bat</p>
+          <p className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-[#bccbda]">To bat</p>
         )}
       </div>
     )
@@ -55,12 +55,12 @@ export function HeroMatch({ match }: { match: MatchView }) {
 
 
   return (
-    <section aria-label={`Featured match: ${match.teams || 'live match'}`} className="card-in overflow-hidden rounded-2xl border border-brass/40 bg-pine-950 shadow-lift">
+    <section aria-label={`Featured match: ${match.teams || 'live match'}`} className="featured-scoreboard overflow-hidden rounded-lg border border-pine-950 bg-pine-950">
       <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 py-2.5">
-        <span className="min-w-0 max-w-full truncate font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-brass-light" title={match.seriesName}>
+        <span className="min-w-0 max-w-full truncate font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e2e9f1]" title={match.seriesName}>
           {match.seriesName || 'Live match'}
         </span>
-        {match.format ? <span className="rounded border border-brass-light/40 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-brass-light">{match.format}</span> : null}
+        {match.format ? <span className="rounded border border-brass-light/40 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-[#e2e9f1]">{match.format}</span> : null}
         <div className="ml-auto flex items-center gap-1.5">
           <StatusBadge badge={match.badge} label={match.badgeLabel} />
           <FavoriteMatchButton match={{ key: match.key, provider: match.provider, matchId: match.matchId, label: match.teams || `${t1?.name ?? '?'} vs ${t2?.name ?? '?'}`, seriesName: match.seriesName, href }} />
@@ -74,14 +74,14 @@ export function HeroMatch({ match }: { match: MatchView }) {
           <TeamBlock match={match} team={t2} score={s2} />
         </div>
         {match.status ? (
-          <p className="mt-4 border-t border-white/10 pt-3.5 font-display text-lg italic leading-snug text-brass-light" title={match.status}>
+          <p className="mt-4 border-t border-white/10 pt-3.5 font-sans text-sm font-medium leading-snug text-[#e2e9f1]" title={match.status}>
             {match.status}
           </p>
         ) : null}
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#8aa392]">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#bccbda]">
           {venue ? <span className="max-w-[70%] truncate" title={venue}>{venue}</span> : null}
           <span className="tabular">{mounted ? dateText : '–'}</span>
-          <span className="ml-auto inline-flex items-center gap-1 font-bold uppercase tracking-[0.14em] text-brass-light">
+          <span className="ml-auto inline-flex items-center gap-1 font-bold uppercase tracking-[0.14em] text-[#e2e9f1]">
             Open match center
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </span>

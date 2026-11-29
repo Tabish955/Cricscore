@@ -66,19 +66,18 @@ export function CareerProfileContent({ profile: p }: { profile: Profile }) {
     <h2 className="text-sm font-black text-pine-900">Player profile</h2>
     <p className="mt-1 text-xs font-semibold">{p.name}</p>
     <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">{Object.entries(p.personalInfo).map(([key, value]) => <div key={key}><dt className="text-slate-500">{personalLabels[key] || key}</dt><dd>{value || 'Not supplied'}</dd></div>)}</dl>
-    <p className="mt-2 text-[10px] text-slate-500">Personal details: ESPN.</p>
     <h3 className="mt-4 text-sm font-bold">Biography</h3>
-    {p.biography ? <details className="mt-2 text-xs leading-relaxed"><summary className="cursor-pointer font-semibold">Read biography from {p.biographyProvider === 'cricinfo' ? 'Cricinfo' : 'Cricbuzz'}</summary><p className="mt-2 whitespace-pre-line">{p.biography}</p></details> : <p className="mt-1 text-xs">Biography unavailable from the verified sources for this player.</p>}
-    {p.biography && p.biographySourceUrl ? <a href={p.biographySourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs underline">Biography source ↗</a> : null}
+    {p.biography ? <details className="mt-2 text-xs leading-relaxed"><summary className="cursor-pointer font-semibold">Read biography</summary><p className="mt-2 whitespace-pre-line">{p.biography}</p></details> : <p className="mt-1 text-xs">Biography currently unavailable.</p>}
+    {p.biography && p.biographySourceUrl ? <a href={p.biographySourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs underline">Read more (external) ↗</a> : null}
     <h3 className="mt-4 text-sm font-bold">Teams</h3>
-    <p className="mt-1 text-xs text-slate-500">{p.teamsCoverage || 'Teams listed by the provider; current/former status is not inferred.'}</p>
+    <p className="mt-1 text-xs text-slate-500">Team history; not necessarily the current squad.</p>
     {p.teams?.length ? <ul className="mt-2 flex flex-wrap gap-2">{p.teams.map(t => <li key={`${t.provider}:${t.id || t.name}`} className="rounded border border-edge px-2 py-1 text-xs">{t.name}</li>)}</ul> : <p className="mt-1 text-xs">Team membership history not supplied.</p>}
     <h3 className="mt-4 text-sm font-bold">Career statistics</h3>
-    <p className="mt-1 text-xs text-slate-500">{p.careerCoverage}</p>
-    <p className="mt-1 text-[10px] text-slate-500">Career figures are separate from this match. Provider totals may lag; statistical update date is not supplied. Format labels are preserved. Dashes mean unavailable, not zero.</p>
+    <p className="mt-1 text-xs text-slate-500">Career totals by format, where available.</p>
+    <p className="mt-1 text-[10px] text-slate-500">Career figures may update after the match. Dashes mean unavailable, not zero.</p>
     <div className="mt-3 grid min-w-0 gap-3 xl:grid-cols-2">{[p.careerStats.batting, p.careerStats.bowling].map((t, i) => t ? <div key={i} className="min-w-0 overflow-x-auto rounded-lg border border-edge"><table className="w-full whitespace-nowrap text-left text-xs"><caption className="p-2 text-left font-bold">{t.title}</caption><thead><tr><th scope="col" className="p-2">Statistic</th>{t.formats.map((f, n) => <th scope="col" className="p-2" key={n}>{f.format}</th>)}</tr></thead><tbody>{[...new Set(t.formats.flatMap(f => Object.keys(f.statistics)))].map(label => <tr className="border-t border-edge" key={label}><th scope="row" className="p-2 font-medium">{label}</th>{t.formats.map((f, n) => <td key={n} className="p-2 tabular-nums">{f.statistics[label] ?? '—'}</td>)}</tr>)}</tbody></table></div> : null)}</div>
     {!p.careerStats.batting && !p.careerStats.bowling ? <p className="mt-2 text-xs">Career totals unavailable; match performance is shown separately below.</p> : null}
-    {p.careerSourceUrl ? <a className="mt-3 inline-block text-xs font-semibold underline" href={p.careerSourceUrl} target="_blank" rel="noopener noreferrer">Source: Cricbuzz player profile ↗</a> : null}
+    {p.careerSourceUrl ? <a className="mt-3 inline-block text-xs font-semibold underline" href={p.careerSourceUrl} target="_blank" rel="noopener noreferrer">More career details (external) ↗</a> : null}
   </section>
 }
 
@@ -97,7 +96,7 @@ export function PlayerCareer({ provider, playerId }: { provider: string; playerI
       if (!r.ok) throw new Error(`Profile request failed (${r.status})`)
       return parseCareerProfile(await r.json(), playerId)
     } })
-  if (sample || !supported) return <p className="text-xs text-slate-500">Player career profiles are not available for this provider or sample mode.</p>
+  if (sample || !supported) return <p className="text-xs text-slate-500">Career profiles are not available for this player or in demo mode.</p>
   if (q.isPending && summary.data) return <><CareerProfileContent profile={summary.data} /><p role="status" className="text-xs text-slate-500">Loading biography and career statistics…</p></>
   if (q.isPending) return <p className="text-xs text-slate-500" role="status">Fetching player profile…</p>
   if (!q.data && summary.data) return <CareerProfileContent profile={summary.data} />

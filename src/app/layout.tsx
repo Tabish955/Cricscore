@@ -10,11 +10,11 @@ export const metadata: Metadata = {
     template: '%s · Cricline',
   },
   description:
-    'Live, recent and upcoming cricket matches with full scorecards, fixtures, tables and squads. A school presentation project.',
+    'Live, recent and upcoming cricket matches with full scorecards, fixtures, tables and squads. Follow every session, innings and result.',
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0c261b',
+  themeColor: '#12263f',
   width: 'device-width',
   initialScale: 1,
 }
@@ -22,12 +22,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-paper font-sans antialiased">
+      <body className="min-h-[100svh] bg-paper font-sans antialiased">
         <a href="#main" className="skip-link">Skip to main content</a>
         <SampleModeBanner />
         <QueryProvider>
           <Header />
-          <main id="main" className="mx-auto max-w-7xl px-3 py-4 sm:px-4">
+          <main id="main" className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {children}
           </main>
           <Footer />

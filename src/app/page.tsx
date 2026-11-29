@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { fetchList } from '@/lib/api/client'
@@ -14,9 +15,9 @@ import { sortByImportance } from '@/lib/importance'
 
 type Tab = 'live' | 'recent' | 'upcoming'
 const TABS: Array<{ id: Tab; label: string; hint: string }> = [
-  { id: 'live', label: 'Live', hint: 'In play now' },
-  { id: 'recent', label: 'Recent', hint: 'Completed / latest results' },
-  { id: 'upcoming', label: 'Upcoming', hint: 'Scheduled fixtures' },
+  { id: 'live', label: 'Live now', hint: 'In play now' },
+  { id: 'recent', label: 'Results', hint: 'Completed / latest results' },
+  { id: 'upcoming', label: 'Fixtures', hint: 'Scheduled fixtures' },
 ]
 
 export default function HomePage() {
@@ -64,6 +65,8 @@ export default function HomePage() {
     })
   }, [matches, queryText, format, series])
 
+  const changeTab = useCallback((next:Tab) => { setTab(next); setFormat('all'); setSeries('all') }, [])
+
   const onTabKeyDown = useCallback((event: React.KeyboardEvent, index: number) => {
     let next = index
     if (event.key === 'ArrowRight') next = (index + 1) % TABS.length
@@ -73,22 +76,27 @@ export default function HomePage() {
     else return
     event.preventDefault()
     const target = TABS[next]!
-    setTab(target.id)
+    changeTab(target.id)
     tabRefs.current[next]?.focus()
-  }, [])
+  }, [changeTab])
 
   const fetchedAtMs = query.dataUpdatedAt || null
   // The first live match (importance order) is promoted into the scoreboard hero.
   const featured = tab === 'live' ? filtered.find((m) => m.badge === 'live') ?? null : null
   const gridItems = featured ? filtered.filter((m) => m !== featured) : filtered
+  const competitions = useMemo(() => {
+    const counts = new Map<string, number>()
+    matches.forEach(m => { if(m.seriesName) counts.set(m.seriesName, (counts.get(m.seriesName) ?? 0) + 1) })
+    return [...counts].sort((a,b) => b[1]-a[1])
+  }, [matches])
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="matchday flex flex-col gap-6">
       {/* Page heading + freshness */}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="font-display text-4xl font-black tracking-tight text-pine-950 sm:text-5xl">Match Center</h1>
-          <p className="mt-2 max-w-md text-xs leading-5 text-slate-500 sm:text-[13px]">Live, recent and upcoming fixtures, most important first. Times in your local zone.</p>
+          <h1 className="font-display text-5xl font-bold tracking-tight text-pine-950 sm:text-6xl">The matchday desk</h1>
+          <p className="mt-2 max-w-md text-xs leading-5 text-slate-500 sm:text-[13px]">The scores. The sessions. The next ball.</p>
         </div>
         <FetchStatus
           lastOkMs={fetchedAtMs}
@@ -106,7 +114,7 @@ export default function HomePage() {
       ) : null}
 
       {/* Tabs */}
-      <div role="tablist" aria-label="Match lists" className="flex gap-1 border-b border-edge">
+      <div role="tablist" aria-label="Match lists" className="matchday-tabs flex gap-2 border-b border-edge">
         {TABS.map((t, i) => (
           <button
             key={t.id}
@@ -114,10 +122,10 @@ export default function HomePage() {
             role="tab"
             aria-selected={tab === t.id}
             tabIndex={tab === t.id ? 0 : -1}
-            onClick={() => setTab(t.id)}
+            onClick={() => changeTab(t.id)}
             onKeyDown={(e) => onTabKeyDown(e, i)}
             title={t.hint}
-            className={`-mb-px min-h-[48px] rounded-t-md border-b-2 px-5 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass ${
+            className={`-mb-px min-h-[48px] rounded-t-md border-b-2 px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass ${
               tab === t.id ? 'border-brass text-pine-950' : 'border-transparent text-slate-500 hover:text-pine-900'
             }`}
           >
@@ -128,7 +136,7 @@ export default function HomePage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="match-filters flex flex-wrap items-center gap-3">
         <label className="relative min-w-[220px] flex-1">
           <span className="sr-only">Filter matches by team, series or venue</span>
           <svg aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -137,7 +145,7 @@ export default function HomePage() {
             onChange={(e) => setText(e.target.value)}
             type="search"
             placeholder="Filter by team, series, venue…"
-            className="w-full rounded-xl border border-edge bg-white py-2.5 pl-10 pr-3 text-sm shadow-sm placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+            className="w-full rounded-md border border-edge bg-white py-3 pl-10 pr-3 text-sm shadow-sm placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
           />
         </label>
         <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
@@ -149,13 +157,14 @@ export default function HomePage() {
         </label>
         <label className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-slate-500">
           Series
-          <select value={series} onChange={(e) => setSeries(e.target.value)} className="max-w-[220px] rounded-lg border border-edge bg-white px-2 py-2 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+          <select value={series} onChange={(e) => setSeries(e.target.value)} className="max-w-full sm:max-w-[220px] rounded-lg border border-edge bg-white px-2 py-2 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass">
             <option value="all">All series</option>
             {seriesList.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
       </div>
 
+      {text || format !== 'all' || series !== 'all' ? <div className="flex items-center justify-between gap-3 text-xs text-slate-600"><span>{filtered.length} matching {filtered.length === 1 ? 'match' : 'matches'}</span><button type="button" className="min-h-[44px] font-semibold text-brass hover:underline" onClick={()=>{setText('');setFormat('all');setSeries('all')}}>Clear filters</button></div> : null}
       {/* Content */}
       {query.isPending ? (
         <LoadingCard label={`Fetching ${tab} matches…`} />
@@ -169,7 +178,7 @@ export default function HomePage() {
         <EmptyState
           title={matches.length === 0 ? `No ${tab} matches right now` : 'Nothing matches these filters'}
           hint={matches.length === 0
-            ? 'This is a valid empty state. The service answered with zero matches, and the site is not broken.'
+            ? 'Check the fixtures for what’s next, or return later for the latest scores.'
             : 'Clear the search or filters to see more.'}
         >
           {matches.length > 0 ? (
@@ -179,11 +188,25 @@ export default function HomePage() {
           ) : null}
         </EmptyState>
       ) : (
-        <div className="flex flex-col gap-5">
-          {featured ? <HeroMatch match={featured} /> : null}
-          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-            {gridItems.map((m) => <MatchCard key={m.key} match={m} />)}
+        <div className="matchday-layout grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="min-w-0 space-y-7">
+            {featured ? <div><div className="mb-3 flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-brass" aria-hidden="true" /><h2 className="text-xs font-bold text-pine-950">In focus</h2><span className="ml-auto text-[11px] text-slate-500">Live match</span></div><HeroMatch match={featured} /></div> : null}
+            {gridItems.length ? <section aria-labelledby="matchboard-heading">
+              <div className="mb-3 flex items-center justify-between gap-2"><h2 id="matchboard-heading" className="font-display text-2xl font-bold text-pine-950">{tab === 'live' ? 'Around the grounds' : tab === 'recent' ? 'The results board' : 'Coming up'}</h2><span className="text-xs text-slate-500">{filtered.length} {filtered.length === 1 ? 'match' : 'matches'}</span></div>
+              <div className="grid min-w-0 gap-4 md:grid-cols-2">{gridItems.map((m) => <MatchCard key={m.key} match={m} />)}</div>
+            </section> : null}
           </div>
+          <aside className="matchday-rail min-w-0 space-y-6 lg:sticky lg:top-24" aria-label="Matchday navigation">
+            <details open className="competition-index rounded-lg border border-edge bg-white">
+              <summary className="cursor-pointer px-5 py-4 text-sm font-bold text-pine-950">Competitions <span className="ml-1 text-xs font-normal text-slate-500">({competitions.length})</span></summary>
+              <div className="border-t border-edge px-2 py-2">
+                <button type="button" onClick={()=>setSeries('all')} aria-pressed={series === 'all'} className={`flex min-h-[44px] w-full items-center justify-between rounded px-3 text-left text-xs font-semibold ${series === 'all' ? 'bg-pine-50 text-pine-950' : 'text-slate-600 hover:bg-pine-50'}`}>All competitions <span className="tabular">{matches.length}</span></button>
+                {competitions.map(([name,count])=><button type="button" key={name} onClick={()=>setSeries(name)} aria-pressed={series === name} className={`flex min-h-[48px] w-full items-center justify-between gap-4 rounded px-3 py-2 text-left text-xs leading-5 ${series === name ? 'bg-pine-50 font-bold text-pine-950' : 'text-slate-600 hover:bg-pine-50'}`}><span>{name}</span><span className="tabular text-slate-500">{count}</span></button>)}
+              </div>
+            </details>
+            <section className="border-t-2 border-pine-950 pt-4"><h2 className="font-display text-2xl font-bold text-pine-950">Keep your cricket close.</h2><p className="mt-2 text-xs leading-6 text-slate-600">Save a match or team with the star. Find them here whenever you return.</p><Link href="/favorites" className="mt-3 inline-flex min-h-[44px] items-center text-xs font-bold text-brass hover:underline">Go to favorites <span className="ml-2" aria-hidden="true">↗</span></Link></section>
+            <p className="text-[11px] leading-5 text-slate-500">Match times follow your local timezone. Scores refresh automatically while this page is open.</p>
+          </aside>
         </div>
       )}
 

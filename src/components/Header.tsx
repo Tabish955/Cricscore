@@ -1,75 +1,37 @@
 import Link from 'next/link'
 import { HeaderNav } from './HeaderNav'
 
-/** Brand mark: the pavilion ball. Same motif as /icon.svg, kept in sync. */
 export function BrandMark({ size = 30 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
-      <rect width="64" height="64" rx="14" fill="#0c261b" />
-      <circle cx="32" cy="32" r="17" fill="#e2b659" />
-      <path d="M27.5 16.5c-4.5 9.5-4.5 21.5 0 31" fill="none" stroke="#0c261b" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M36.5 16.5c4.5 9.5 4.5 21.5 0 31" fill="none" stroke="#0c261b" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M29.6 24.5h-2.2M29.6 32h-2.2M29.6 39.5h-2.2M36.4 24.5h2.2M36.4 32h2.2M36.4 39.5h2.2" stroke="#0c261b" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  )
+  return <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
+    <circle cx="20" cy="20" r="18" fill="#bd302d" />
+    <path d="M17 4c-6 10-6 22 0 32M23 4c6 10 6 22 0 32" fill="none" stroke="white" strokeWidth="1.5" />
+    <path d="m14 12 3 1m-4 6 3 .5m-2 6 3-.5m9-13-3 1m4 6-3 .5m2 6-3-.5" stroke="white" strokeWidth="1.5" />
+  </svg>
 }
 
 export function Header() {
-  return (
-    <header className="sticky top-0 z-40 bg-pine-950 shadow-[0_2px_0_0_#a87b24]">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-7 gap-y-2 px-4 py-3 sm:px-6">
-        <Link href="/" className="group flex items-center gap-2.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-light">
-          <BrandMark size={30} />
-          <span className="flex flex-col leading-none">
-            <span className="font-display text-2xl font-black tracking-tight text-[#f5f0e4] transition-colors group-hover:text-brass-light">
-              Cricline
-            </span>
-            <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#9db4a4] group-hover:text-[#c4d4c8]">
-              Cricket, clearly
-            </span>
-          </span>
-        </Link>
-        <HeaderNav />
-      </div>
-    </header>
-  )
+  return <header className="site-header sticky top-0 z-40 border-b border-edge bg-white">
+    <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-10 px-4 pt-3 sm:px-6 lg:px-8 lg:pt-0">
+      <Link href="/" aria-label="Cricline home" className="flex min-h-[56px] items-center gap-2.5 rounded-sm focus-visible:ring-2 focus-visible:ring-brass">
+        <BrandMark size={33} />
+        <span className="font-display text-[34px] font-bold leading-none tracking-tight text-pine-950">cricline<span className="text-brass">.</span></span>
+      </Link>
+      <span className="ml-auto text-[10px] font-semibold text-slate-500 lg:hidden">The game, in focus.</span>
+      <HeaderNav />
+    </div>
+  </header>
 }
 
 export function Footer() {
-  const links = [
-    { href: '/', label: 'Live Center' },
-    { href: '/series', label: 'Series' },
-    { href: '/teams', label: 'Teams' },
-    { href: '/standings', label: 'Standings' },
-    { href: '/search', label: 'Search' },
-    { href: '/favorites', label: 'Favorites' },
-    { href: '/about', label: 'About' },
-    { href: '/demo', label: 'Recorded demo' },
-  ]
-  return (
-    <footer className="mt-12 bg-pine-950 text-[#aebfb2]">
-      <div className="mx-auto max-w-7xl px-4 py-7">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b border-white/10 pb-6">
-          <div className="flex items-center gap-3">
-            <BrandMark size={40} />
-            <div>
-              <p className="font-display text-2xl font-black tracking-tight text-[#f5f0e4]">Cricline</p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8aa392]">Cricket, clearly</p>
-            </div>
-          </div>
-          <nav aria-label="Footer" className="flex max-w-md flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} className="rounded-sm underline-offset-4 transition-colors hover:text-[#f5f0e4] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-light">
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <p className="mt-5 max-w-3xl text-[11px] leading-5 text-[#8aa392]">
-          A school presentation project. Team and league marks belong to their respective owners; no rights are claimed by this project.
-          No betting, no ads, no tracking, no accounts.
-        </p>
+  return <footer className="mt-16 border-t border-edge bg-white">
+    <div className="mx-auto max-w-[1360px] px-4 py-9 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-start justify-between gap-6">
+        <div><div className="flex items-center gap-2"><BrandMark size={25} /><span className="font-display text-3xl font-bold text-pine-950">cricline.</span></div><p className="mt-2 text-xs text-slate-500">For the game. From first ball to stumps.</p></div>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-pine-900">
+          {([['/','Matches'],['/series','Series'],['/teams','Teams'],['/standings','Standings'],['/favorites','Favorites'],['/about','About'],['/demo','Recorded demo']] as const).map(([href,label])=><Link key={href} href={href} className="flex min-h-[44px] items-center hover:underline">{label}</Link>)}
+        </nav>
       </div>
-    </footer>
-  )
+      <p className="mt-7 border-t border-edge pt-4 text-[11px] leading-5 text-slate-500">Team and league marks belong to their respective owners. No affiliation or ownership is claimed.</p>
+    </div>
+  </footer>
 }

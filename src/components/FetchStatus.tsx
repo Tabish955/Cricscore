@@ -28,7 +28,7 @@ export function FetchStatus({ lastOkMs, isFetching, isStale, onRefresh, compact 
       {isFetching ? <span className="font-medium text-pine-800">Refreshing…</span> : null}
       {isStale ? (
         <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 font-bold uppercase text-amber-900">
-          <span aria-hidden="true">⚠</span> Stale, last good data shown
+          Last available score
         </span>
       ) : null}
       {onRefresh ? (
@@ -36,7 +36,7 @@ export function FetchStatus({ lastOkMs, isFetching, isStale, onRefresh, compact 
           type="button"
           onClick={onRefresh}
           disabled={isFetching}
-          className="disabled:cursor-wait disabled:opacity-50 min-h-[28px] rounded border border-edge bg-card px-2 py-1 font-semibold text-pine-800 shadow-sm transition-colors hover:border-brass hover:text-brass-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+          className="disabled:cursor-wait disabled:opacity-50 min-h-[44px] rounded border border-edge bg-card px-2 py-1 font-semibold text-pine-800 shadow-sm transition-colors hover:border-brass hover:text-brass-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
         >
           Refresh now
         </button>

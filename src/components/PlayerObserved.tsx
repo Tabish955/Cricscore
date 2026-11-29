@@ -78,8 +78,8 @@ export function PlayerObserved({ provider, playerId, name, matchId, league, date
 
       <CoverageNote>
         <strong>Match performance</strong>{matchId ? ` (match ${matchId}${date ? `, ${date}` : ''})` : ''}: the tables below contain this match only, not career totals.
-        {' '}The profile and any verified career coverage load separately above. Portraits, rankings and records are not imported. Missing values are shown as dashes, not zero.
-        {profileUrl ? <p className="mt-2"><a href={profileUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Open player profile on ESPNcricinfo ↗</a>{' '}for the provider’s published profile and career coverage. This opens an external website.</p> : null}
+        {' '}Career statistics are shown separately above. Dashes mean unavailable, not zero.
+        {profileUrl ? <p className="mt-2"><a href={profileUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">More player details (external) ↗</a>{' '}This opens an external website.</p> : null}
       </CoverageNote>
 
       {!canFetch ? (

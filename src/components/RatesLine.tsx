@@ -11,11 +11,11 @@ export function RatesLine({ scores, tone = 'dark' }: { scores: MatchView['scores
   if (!live) return null
   const { crr, rrr } = computeRates(live.score, live.overs, live)
   if (crr === null && rrr === null) return null
-  const color = tone === 'dark' ? 'text-[#9db4a4]' : 'text-slate-500'
+  const color = tone === 'dark' ? 'text-[#bccbda]' : 'text-slate-500'
   return (
     <p className={`tabular mt-1 text-[10.5px] font-bold uppercase tracking-[0.14em] ${color}`}>
       {crr !== null ? <>CRR {formatRate(crr)}</> : null}
-      {rrr !== null ? <span>{crr !== null ? ' · ' : ''}RRR <span className="text-brass-light">{formatRate(rrr)}</span></span> : null}
+      {rrr !== null ? <span>{crr !== null ? ' · ' : ''}RRR <span className={tone === 'dark' ? 'text-white' : 'text-brass-deep'}>{formatRate(rrr)}</span></span> : null}
     </p>
   )
 }

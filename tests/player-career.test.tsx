@@ -16,7 +16,7 @@ it('preserves zero, missing values and escaped attributed biography', () => {
   expect(screen.getByText('0')).toBeTruthy(); expect(screen.getByText('—')).toBeTruthy()
   expect(screen.getByText(/Synthetic test biography/).textContent).toContain('<script>')
   expect(container.querySelector('script')).toBeNull()
-  expect(screen.getByRole('link', { name: /Source: Cricbuzz/ }).getAttribute('href')).toContain('/8116/')
+  expect(screen.getByRole('link', { name: /More career details/ }).getAttribute('href')).toContain('/8116/')
 })
 it('rejects mismatched ESPN IDs and namespaces', () => {
   expect(() => parseCareerProfile(payload(), '253802')).toThrow(/identity/)
@@ -37,7 +37,7 @@ it('loads profile independently when match context is absent and removes obsolet
   const fetcher = vi.fn().mockImplementation(async()=>new Response(JSON.stringify(payload()), { status: 200 })); vi.stubGlobal('fetch', fetcher)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
   const view = render(<QueryClientProvider client={client}><PlayerObserved provider="espn" playerId="300631" name="Kusal Perera" matchId="" league="" date="" /></QueryClientProvider>)
-  expect(await screen.findByText('Read biography from Cricbuzz')).toBeTruthy()
+  expect(await screen.findByText('Read biography')).toBeTruthy()
   expect(screen.queryByText(/does not currently request biography/)).toBeNull()
   expect(fetcher).toHaveBeenCalledWith('/api/cricket/espn/player/300631', expect.objectContaining({ cache: 'no-store' }))
   expect(fetcher).toHaveBeenCalledTimes(2); view.unmount(); client.clear()
@@ -65,7 +65,7 @@ it('accepts Cricinfo biography and teams without a Cricbuzz career source', () =
   const p = parseCareerProfile({ success: true, result: { player: raw } }, '300631')
   expect(p.biography).toBeTruthy(); expect(p.careerStats.batting).toBeNull()
   render(<CareerProfileContent profile={p} />)
-  expect(screen.getByText('Read biography from Cricinfo')).toBeTruthy()
+  expect(screen.getByText('Read biography')).toBeTruthy()
   expect(screen.getByText('Sri Lanka')).toBeTruthy()
 })
 it('does not accept another Cricinfo player biography', () => {

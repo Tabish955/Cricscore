@@ -58,13 +58,13 @@ export function TeamDetail({ provider, id, name, short }: { provider: 'espn' | '
       </CoverageNote>
 
       <section aria-labelledby="team-matches">
-        <h2 id="team-matches" className="mb-2 text-xs font-black uppercase tracking-[0.14em] text-pine-950">Observed fixtures &amp; results</h2>
+        <h2 id="team-matches" className="mb-2 text-xs font-black uppercase tracking-[0.14em] text-pine-950">Fixtures &amp; results</h2>
         {pending ? (
           <LoadingCard label="Scanning matches…" />
         ) : matches.length === 0 ? (
           <EmptyState
             title="Not in the current data"
-            hint="This team has no live, recent or upcoming matches right now. Check the Live Center later; absence here means there is nothing to show, not that the club does not exist."
+            hint="No matches to show right now. Check the matchday desk for the latest fixtures."
           >
             <Link href="/" className="rounded-md border border-edge bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass">Live Center</Link>
           </EmptyState>

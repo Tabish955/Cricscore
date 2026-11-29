@@ -61,11 +61,11 @@ export default function StandingsPage() {
     <div className="flex flex-col gap-3">
       <div>
         <h1 className="text-xl font-black tracking-tight text-pine-900">Standings</h1>
-        <p className="text-[11px] text-slate-500">Published tables only. Nothing is computed from the matches shown; no invented points, NRR or ranks.</p>
+        <p className="text-[11px] text-slate-500">Follow the race for qualification: points, positions and net run rate.</p>
       </div>
 
       <section aria-label="Choose a league" className="rounded-xl border border-edge bg-card p-3">
-        <h2 className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Leagues seen in current data</h2>
+        <h2 className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Choose a competition</h2>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {discovered.length === 0 ? (
             <p className="text-[11px] text-slate-400">No league is visible in the current data right now.</p>

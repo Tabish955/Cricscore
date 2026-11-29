@@ -63,8 +63,7 @@ export default function SeriesDirectoryPage() {
       <div>
         <h1 className="text-xl font-black tracking-tight text-pine-950">Series</h1>
         <p className="text-[11px] text-slate-500">
-          Discovered from the current live, recent and upcoming lists. Not a complete global directory; some series deep-dive into
-          dated fixtures and standings, others show what the current scores see only.
+          Explore the competitions in play, their fixtures and latest results.
         </p>
       </div>
       <label className="relative max-w-md">
@@ -84,7 +83,7 @@ export default function SeriesDirectoryPage() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">League {s.leagueId}</p>
                 <h2 className="mt-0.5 line-clamp-2 text-sm font-bold leading-5 text-slate-800">{s.name}</h2>
                 <p className="mt-1 text-[10px] font-semibold text-slate-500">
-                  {s.formats.length ? s.formats.join(' · ') : 'Format unknown'} · {s.total} match{s.total === 1 ? '' : 'es'} observed
+                  {s.formats.length ? s.formats.join(' · ') : 'Format unknown'} · {s.total} match{s.total === 1 ? '' : 'es'} listed
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1 text-[9px] font-bold">
                   {s.live > 0 ? <span className="rounded bg-liveSoft px-1.5 py-0.5 uppercase text-live">{s.live} live</span> : null}

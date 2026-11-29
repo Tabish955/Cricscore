@@ -30,13 +30,13 @@ export function MatchStatistics({ match, scorecard }: { match: MatchView; scorec
   const y = (value: number) => 235 - value / maxValue * 210
   return <section className="space-y-4 rounded-xl border border-edge bg-card p-4" aria-label="Match statistics">
     <h2 className="text-lg font-black text-pine-900">Match statistics</h2>
-    <p className="text-xs text-slate-500">Provider-published over-end observations. Manhattan shows runs in each supplied over; run rate is cumulative runs per six legal balls; worm shows cumulative runs. Missing overs are not filled.</p>
+    <p className="text-xs text-slate-500">Explore runs per over, cumulative run rate and innings progression. Gaps indicate unavailable overs.</p>
     <div className="flex flex-wrap gap-2">{(Object.keys(names) as Metric[]).map(m => <button key={m} type="button" aria-pressed={metric === m} className={`rounded border px-3 py-2 text-xs ${metric === m ? 'bg-pine-900 text-white' : 'border-edge'}`} onClick={() => setMetric(m)}>{names[m]}</button>)}
       <label className="text-xs">Innings <select className="rounded border border-edge p-2" value={selected} onChange={e => setSelected(e.target.value)}><option value="all">Compare all</option>{q.data?.innings.map(i => <option key={i.inningsId} value={i.inningsId}>{i.team} · innings {i.inningsId}</option>)}</select></label>
     </div>
     {q.isPending && q.fetchStatus !== 'idle' ? <p role="status" className="text-sm">Fetching over-by-over statistics…</p> : null}
-    {q.isError ? <p className="text-sm">Statistics are temporarily unavailable. The API may not yet have this feature. <button className="underline" onClick={() => q.refetch()}>Retry</button></p> : null}
-    {!points.length && !q.isFetching && !q.isError ? <p className="text-sm">No verified per-over data supplied for this match. No chart has been invented.</p> : null}
+    {q.isError ? <p className="text-sm">Statistics are temporarily unavailable. <button className="underline" onClick={() => q.refetch()}>Retry</button></p> : null}
+    {!points.length && !q.isFetching && !q.isError ? <p className="text-sm">Over-by-over statistics are not yet available for this match.</p> : null}
     {points.length ? <>
       <div className="flex flex-wrap gap-3 text-xs">{series.map((inn,i) => <span key={inn.inningsId} style={{ color: colors[i % colors.length] }}>{inn.team} · innings {inn.inningsId}</span>)}</div>
       <svg viewBox="0 0 730 280" role="img" aria-label={`${names[metric]} by innings; detailed values in the table below`} className="w-full">
@@ -56,8 +56,8 @@ export function MatchStatistics({ match, scorecard }: { match: MatchView; scorec
       </svg>
       <details><summary className="cursor-pointer text-xs font-bold">Accessible data table / exact values</summary><div className="max-h-80 overflow-auto"><table className="w-full text-left text-xs"><thead><tr>{['Innings','Over','Runs in over','Wickets in over','Total','Run rate'].map(h=><th className="p-2" key={h}>{h}</th>)}</tr></thead><tbody>{series.flatMap(inn=>inn.points.map(p=><tr key={`${inn.inningsId}:${p.legalBalls}`}><td className="p-2">{inn.team}</td><td>{p.over}</td><td>{p.overRuns}</td><td>{p.overWickets}</td><td>{p.runs}/{p.wickets}</td><td>{(p.runs*6/p.legalBalls).toFixed(2)}</td></tr>))}</tbody></table></div></details>
     </> : null}
-    {q.data?.coverage ? <p className="text-xs text-slate-500">{q.data.coverage}</p> : null}
-    {q.data?.sourceUrl ? <a className="text-xs underline" href={q.data.sourceUrl} target="_blank" rel="noopener noreferrer">Source: published over observations ↗</a> : null}
+    {q.data?.coverage ? <p className="text-xs text-slate-500">Charts include only available overs.</p> : null}
+    {q.data?.sourceUrl ? <a className="text-xs underline" href={q.data.sourceUrl} target="_blank" rel="noopener noreferrer">More innings details (external) ↗</a> : null}
     <PlayerStatistics scorecard={scorecard} provider={match.provider} />
     <h3 className="font-bold">Scoring breakdown and partnerships</h3>
     {scorecard?.innings.map(inn => {

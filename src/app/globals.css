@@ -1,5 +1,5 @@
-@import '@fontsource-variable/fraunces/full.css';
-@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
 @import '@fontsource-variable/archivo/index.css';
 
 @tailwind base;
@@ -8,36 +8,23 @@
 
 :root {
   color-scheme: light;
-  --pine-950: #0c261b;
-  --pine-900: #123324;
-  --pine-800: #173f2d;
-  --pine-700: #20503b;
-  --paper: #f5f0e4;
-  --card: #fffdf6;
-  --edge: #e3dcc9;
-  --ink: #1e2a23;
-  --brass: #a87b24;
-  --brass-deep: #7a5410;
-  --brass-light: #e2b659;
+  --pine-950: #12263f;
+  --pine-900: #19344f;
+  --pine-800: #213e59;
+  --pine-700: #2d516e;
+  --paper: #f3f5f8;
+  --card: #ffffff;
+  --edge: #dce2e9;
+  --ink: #182b43;
+  --brass: #bd302d;
+  --brass-deep: #982421;
+  --brass-light: #ffb2a7;
 }
 
 html,
 body {
   background-color: var(--paper);
   color: var(--ink);
-}
-
-/* Pavilion paper grain – faint tooth so the cream never reads as flat plastic.
-   Purpose: heritage paper identity; purely decorative, no meaning carried. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
 }
 
 ::selection {
@@ -105,7 +92,7 @@ body::before {
 .mark-fade { transition: opacity 220ms ease; }
 
 /* ================================================================
-   Cricline motion pack – Cricbuzz-grade feedback, Pavilion restraint
+   Cricline motion pack – interaction feedback
    Every animation is transform/opacity only, disabled under reduced motion
    (the reduced-motion query below collapses durations globally).
    ================================================================ */
@@ -145,7 +132,7 @@ body::before {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .card-in {
-  animation: card-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: none;
 }
 
 /* Hover lift for interactive cards. */
@@ -154,7 +141,7 @@ body::before {
     transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
   .lift:hover {
-    transform: translateY(-2px);
+    border-color: #a9b6c5;
   }
 }
 
@@ -313,3 +300,27 @@ body::before {
   .ball-flight { opacity: 1; transform: translate(204px, -6px); }
   .result-pop { opacity: 1; transform: scale(1); }
 }
+
+/* Matchday layout: the scoreboard is the visual anchor; everything else recedes. */
+main { min-height: 65vh; }
+main > div > div > h1, main > div > h1 { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1.05; font-weight: 700; }
+.matchday-tabs { margin-top: .25rem; }
+.matchday-tabs [aria-selected='true'] { position: relative; }
+.matchday-tabs [aria-selected='true']::after { content: ''; position: absolute; height: 3px; bottom: -2px; left: 0; right: 0; background: var(--brass); }
+.match-card > div:first-child { min-height: 58px; }
+.featured-scoreboard { position: relative; border-top: 3px solid #bd302d; }
+.featured-scoreboard > div:first-child { min-height: 54px; }
+.competition-index summary::marker { color: #bd302d; font-size: .75em; }
+.match-filters select { min-height: 44px; }
+.match-filters label, .match-filters input { min-width: 0; }
+.match-filters > label:first-child { flex-basis: 240px; }
+.matchday-rail button { transition: background-color 120ms ease; }
+@media (max-width: 639px) {
+  .match-filters > label:first-child { flex-basis: 100%; }
+  .match-filters > label { max-width: 100%; }
+  .match-filters select { max-width: min(220px, 65vw); }
+  .featured-scoreboard > a { padding: 16px; }
+  .featured-scoreboard > div:first-child { padding-left: 16px; padding-right: 16px; }
+}
+
+.match-score [role='status'] > span { color: #bccbda; }

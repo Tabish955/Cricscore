@@ -22,7 +22,7 @@ export function FavoriteMatchButton({ match }: { match: Omit<FavoriteMatch, 'sav
         setIsFav(next)
         if (next) setJustAdded(true)
       }}
-      className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md p-1.5 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
     >
       <svg key={justAdded ? 'pop' : 'idle'} width="17" height="17" viewBox="0 0 24 24" fill={isFav ? '#f2a007' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={justAdded ? 'star-pop' : undefined} onAnimationEnd={() => setJustAdded(false)}>
         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
@@ -47,7 +47,7 @@ export function FavoriteTeamButton({ team }: { team: Omit<FavoriteTeam, 'savedAt
         const store = toggleFavoriteTeam(team)
         setIsFav(store.teams.some((t) => t.key === team.key))
       }}
-      className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md p-1.5 text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass"
     >
       <svg width="17" height="17" viewBox="0 0 24 24" fill={isFav ? '#f2a007' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />

@@ -61,7 +61,7 @@ export default function TeamsDirectoryPage() {
     <div className="flex flex-col gap-3">
       <div>
         <h1 className="text-xl font-black tracking-tight text-pine-900">Teams</h1>
-        <p className="text-[11px] text-slate-500">Every team in the current data; scoped to available data, not a global registry. Marks may be fallback badges where no logo is supplied.</p>
+        <p className="text-[11px] text-slate-500">Find a team, follow their matches and save your favorites.</p>
       </div>
       <label className="relative max-w-md">
         <span className="sr-only">Filter teams</span>
@@ -83,7 +83,7 @@ export default function TeamsDirectoryPage() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-slate-800" title={t.name}>{t.name}</p>
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t.id ? `Ref ${t.id}` : 'Team'}</p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">Seen in {t.total} match{t.total === 1 ? '' : 'es'} · {t.short || 'no abbreviation'}</p>
+                  <p className="mt-0.5 text-[10px] text-slate-500">{t.total} match{t.total === 1 ? '' : 'es'} · {t.short || 'no abbreviation'}</p>
                 </div>
               </div>
             )

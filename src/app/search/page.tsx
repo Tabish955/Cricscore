@@ -84,17 +84,16 @@ export default function SearchPage() {
         />
       </label>
       <p className="text-[10px] text-slate-400">
-        Searches the matches currently on screen (live, recent, upcoming) plus, optionally, a server match search.
-        It does <strong>not</strong> search all of history, players or rankings.
+        Search live matches, recent results and upcoming fixtures by team, competition or venue.
       </p>
 
       {/* Local results */}
       <section aria-label="Results from current data">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <h2 className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">In current data ({localHits.length})</h2>
+          <h2 className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Matches ({localHits.length})</h2>
           <label className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
             <input type="checkbox" checked={serverEnabled} onChange={(e) => setServerEnabled(e.target.checked)} className="h-3.5 w-3.5 accent-pine-800" />
-            Also query server match search
+            Include extended results
           </label>
         </div>
         {localHits.length === 0 ? (
@@ -110,10 +109,10 @@ export default function SearchPage() {
       {serverEnabled && queryText.trim().length >= 2 ? (
         <section aria-label="Additional server search results">
           <h2 className="mb-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
-            Server match search{server.isFetching ? ' · searching…' : ` (${freshServerHits.length})`}
+            Extended results{server.isFetching ? ' · searching…' : ` (${freshServerHits.length})`}
           </h2>
           {server.isError && !server.data ? (
-            <CoverageNote>Server search is unavailable right now ({server.error instanceof Error ? server.error.message : 'error'}). Showing in-app results only.</CoverageNote>
+            <CoverageNote>Extended search is unavailable right now ({server.error instanceof Error ? server.error.message : 'error'}). Showing in-app results only.</CoverageNote>
           ) : freshServerHits.length > 0 ? (
             <ul className="flex flex-col gap-1.5">
               {freshServerHits.map((hit) => {
