@@ -92,6 +92,7 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighRe
   const current = candidates[idx] ?? null
   const src = current?.src ?? null
   const isFlag = current?.isFlag ?? false
+  const width = isFlag ? Math.round(px * 1.5) : px
   const label = name || short || 'Unknown team'
   const hue = hueFromKey(assetKey || label)
 
@@ -102,7 +103,7 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighRe
       aria-hidden="true"
       title="Fallback badge – not an official crest"
       style={{
-        width: px,
+        width,
         height: px,
         backgroundColor: `hsl(${hue} 38% 30%)`,
         fontSize: Math.round(px * 0.34),
@@ -114,7 +115,7 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighRe
   )
 
   return (
-    <span className={`relative inline-block shrink-0 ${className}`} style={{ width: px, height: px }}>
+    <span className={`relative inline-block shrink-0 overflow-hidden ${isFlag ? 'rounded-sm' : 'rounded-full'} ${className}`} style={{ width, height: px }}>
       {monogram}
       {!src && shield ? (
         <span aria-hidden="true" className="absolute inset-0">
@@ -127,13 +128,13 @@ export function TeamBadge({ assetKey, name, short, imageUrl, flagUrl, flagHighRe
           key={src}
           src={src}
           alt=""
-          width={px}
+          width={width}
           height={px}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          style={{ width: px, height: px, objectFit: isFlag ? 'cover' : 'contain', opacity: loadedSrc === src ? 1 : 0 }}
-          className={`mark-fade absolute inset-0 bg-card ring-1 ring-edge rounded-full`}
+          style={{ width, height: px, objectFit: 'contain', opacity: loadedSrc === src ? 1 : 0 }}
+          className={`mark-fade absolute inset-0 bg-card ${isFlag ? 'rounded-sm' : 'rounded-full'}`}
           onLoad={() => setLoadedSrc(src)}
           onError={() => setIdx((i) => i + 1)}
         />

@@ -105,6 +105,10 @@ export const MatchDetailResponseSchema = z.object({
           .passthrough()
           .optional()
           .nullable(),
+        toss: z.object({ winnerTeamId: z.string(), choice: z.enum(['bat','field']) }).optional().nullable(),
+        officials: z.object({ umpires: z.array(z.string()).nullable().optional(), tvUmpire: z.string().nullable().optional(), referee: z.string().nullable().optional() }).optional().nullable(),
+        pitch: z.string().nullable().optional().catch(null),
+        weather: z.string().nullable().optional().catch(null),
         playerOfTheMatch: z.array(z.string()).optional().nullable(),
         startDate: z.union([z.number(), z.string()]).optional().nullable(),
         detail: z.string().optional().nullable(),

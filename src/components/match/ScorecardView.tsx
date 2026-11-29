@@ -6,6 +6,7 @@ import { TeamBadge } from '@/components/TeamBadge'
 import { CoverageNote } from '@/components/States'
 import { ExtendedInningsSections } from '@/components/match/ExtendedInningsSections'
 import Link from 'next/link'
+import { PlayerAvatar } from '@/components/PlayerAvatar'
 
 const CELL = 'px-2 py-1.5 text-right text-xs tabular text-slate-700 whitespace-nowrap'
 const HEAD = 'px-2 py-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-400 text-right whitespace-nowrap'
@@ -115,7 +116,7 @@ export function ScorecardView({ view, stale, refreshedAt, onRefresh, isFetching,
                       <td className="px-2 py-1.5 text-[10px] tabular text-slate-400">{b.position}</td>
                       <th scope="row" className="sticky-col bg-inherit px-2 py-1.5 text-left text-xs font-semibold text-slate-800">
                         {b.id ? (
-                          <Link href={playerHref(b.id, b.name, matchContext)} className="hover:text-pine-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass rounded-sm">{b.name}</Link>
+                          <Link href={playerHref(b.id, b.name, matchContext)} className="hover:text-pine-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass rounded-sm"><span className="inline-flex items-center gap-2"><PlayerAvatar provider={teams?.provider ?? 'espn'} playerId={b.id} name={b.name} size={28} />{b.name}</span></Link>
                         ) : b.name}
                         {b.isBatting ? <span title="At the crease (flag as published)" aria-label="at the crease"> •</span> : null}
                       </th>
@@ -151,7 +152,7 @@ export function ScorecardView({ view, stale, refreshedAt, onRefresh, isFetching,
                     <tr key={`${b.id ?? b.name}-${i}`} className="border-b border-edge/60 last:border-0 odd:bg-slate-50/40">
                       <th scope="row" className="sticky-col bg-inherit px-2 py-1.5 text-left text-xs font-semibold text-slate-800">
                         {b.id ? (
-                          <Link href={playerHref(b.id, b.name, matchContext)} className="hover:text-pine-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass rounded-sm">{b.name}</Link>
+                          <Link href={playerHref(b.id, b.name, matchContext)} className="hover:text-pine-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass rounded-sm"><span className="inline-flex items-center gap-2"><PlayerAvatar provider={teams?.provider ?? 'espn'} playerId={b.id} name={b.name} size={28} />{b.name}</span></Link>
                         ) : b.name}
                       </th>
                       <td className={CELL}>{b.overs || '–'}</td>

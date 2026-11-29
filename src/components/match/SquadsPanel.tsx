@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { Provider, SquadsView, TeamView } from '@/lib/api/normalize'
 import { CoverageNote } from '@/components/States'
+import { PlayerAvatar } from '@/components/PlayerAvatar'
 import { TeamBadge } from '@/components/TeamBadge'
 
 export function SquadsPanel({ view, provider = 'espn', team1 = null, team2 = null }: { view: SquadsView; provider?: Provider; team1?: TeamView | null; team2?: TeamView | null }) {
@@ -39,9 +40,7 @@ export function SquadsPanel({ view, provider = 'espn', team1 = null, team2 = nul
       <ul className="grid gap-1.5 sm:grid-cols-2">
         {current.players.map((p, i) => (
           <li key={`${p.id ?? p.name}-${i}`} className="flex items-start gap-2 rounded-lg border border-edge bg-card px-3 py-2">
-            <span aria-hidden="true" className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pine-100 text-[9px] font-black text-pine-800">
-              {p.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?'}
-            </span>
+            <PlayerAvatar provider={provider} playerId={p.id} name={p.name} size={28} />
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-1.5">
                 <span className="text-xs font-bold text-slate-800">{p.name}</span>

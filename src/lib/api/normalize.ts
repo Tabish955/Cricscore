@@ -84,6 +84,10 @@ export interface MatchView {
     upstream: string | null
   }
   playerOfTheMatch: string[]
+  toss?: { winnerTeamId: string; choice: 'bat' | 'field' } | null
+  officials?: { umpires?: string[] | null; tvUmpire?: string | null; referee?: string | null } | null
+  pitch?: string | null
+  weather?: string | null
 }
 
 export interface ProvenanceView {
@@ -400,6 +404,10 @@ export function normalizeMatchDetail(json: unknown, listFallback?: MatchView | n
       squads: links.squads ?? listFallback?.links.squads ?? null,
       upstream: links.upstream ?? listFallback?.links.upstream ?? null,
     },
+    toss: raw.toss ?? null,
+    officials: raw.officials ?? null,
+    pitch: raw.pitch ?? null,
+    weather: raw.weather ?? null,
     playerOfTheMatch: Array.isArray(raw.playerOfTheMatch) ? raw.playerOfTheMatch.map((p) => str(p)).filter(Boolean) : [],
   }
 }

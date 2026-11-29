@@ -79,9 +79,10 @@ describe('TeamBadge rendering', () => {
   })
 })
 
-it('fills circular flag slot from a feed-provided sharp image without client URL construction',()=>{
+it('fills rectangular flag slot from a feed-provided sharp image without client URL construction',()=>{
   const html=renderToString(createElement(TeamBadge,{assetKey:'espn:6',name:'India',flagUrl:'https://flagcdn.com/w40/in.png',flagHighResUrl:'https://flagcdn.com/w320/in.png'}))
   expect(html).toContain(encodeURIComponent('https://flagcdn.com/w320/in.png'))
-  expect(html).toContain('object-fit:cover')
-  expect(html).toContain('rounded-full')
+  expect(html).toContain('object-fit:contain')
+  expect(html).toContain('overflow-hidden rounded-sm')
+  expect(html).toContain('width:60px;height:40px')
 })

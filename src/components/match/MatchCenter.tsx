@@ -420,7 +420,7 @@ function ScoreMomentButton({ match, side, moment, onOpen }: { match: MatchView; 
   )
 }
 
-function OverviewNotices({ match, canDeepDive }: { match: MatchView; canDeepDive: boolean }) {
+export function OverviewNotices({ match, canDeepDive }: { match: MatchView; canDeepDive: boolean }) {
   const venue = venueLine(match.venueGround, match.venueCity, match.venueCountry)
   return (
     <div className="flex flex-col gap-3">
@@ -437,12 +437,18 @@ function OverviewNotices({ match, canDeepDive }: { match: MatchView; canDeepDive
           </dl>
         </section>
         <section className="rounded-xl border border-edge bg-card p-4">
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">What this page can show</h2>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-5 text-slate-600">
-            <li>Toss, weather, umpires and pitch reports are <strong>not shown</strong>. They are never invented.</li>
-            <li>Extras, fall of wickets and partnerships render when the scorecard includes them.</li>
-            <li>{canDeepDive ? 'Scorecard, squads and commentary load on demand for this match.' : 'No per-match detail is published for this fixture; scores come from the list view only.'}</li>
-          </ul>
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Match information</h2>
+          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">
+            <dt className="text-slate-400">Toss</dt><dd>{(() => {
+              const winner = [match.team1, match.team2].find(t => t?.id && t.id === match.toss?.winnerTeamId)
+              return winner && match.toss ? `${winner.name} elected to ${match.toss.choice} first` : 'Not supplied'
+            })()}</dd>
+            <dt className="text-slate-400">Umpires</dt><dd>{match.officials?.umpires?.join(', ') || 'Not supplied'}</dd>
+            {match.officials?.tvUmpire ? <><dt className="text-slate-400">TV umpire</dt><dd>{match.officials.tvUmpire}</dd></> : null}
+            {match.officials?.referee ? <><dt className="text-slate-400">Referee</dt><dd>{match.officials.referee}</dd></> : null}
+            <dt className="text-slate-400">Pitch</dt><dd>{match.pitch || 'Not supplied'}</dd>
+            <dt className="text-slate-400">Weather</dt><dd>{match.weather || 'Not supplied'}</dd>
+          </dl>
         </section>
       </div>
       {match.status ? null : (

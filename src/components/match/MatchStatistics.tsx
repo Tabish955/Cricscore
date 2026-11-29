@@ -58,13 +58,13 @@ export function MatchStatistics({ match, scorecard }: { match: MatchView; scorec
     </> : null}
     {q.data?.coverage ? <p className="text-xs text-slate-500">{q.data.coverage}</p> : null}
     {q.data?.sourceUrl ? <a className="text-xs underline" href={q.data.sourceUrl} target="_blank" rel="noopener noreferrer">Source: published over observations ↗</a> : null}
-    <PlayerStatistics scorecard={scorecard} />
+    <PlayerStatistics scorecard={scorecard} provider={match.provider} />
     <h3 className="font-bold">Scoring breakdown and partnerships</h3>
     {scorecard?.innings.map(inn => {
       const fours = scorecard.coverageLevel === 'full' && inn.batsmen.every(b => b.fours !== null) ? inn.batsmen.reduce((n,b)=>n+(b.fours || 0),0) : null
       const sixes = scorecard.coverageLevel === 'full' && inn.batsmen.every(b => b.sixes !== null) ? inn.batsmen.reduce((n,b)=>n+(b.sixes || 0),0) : null
       return <div className="rounded border border-edge p-3" key={inn.inningsId}><h4 className="text-sm font-bold">{inn.team} · innings {inn.inningsId}</h4><p className="my-2 text-xs">Fours: {inn.batsmen.length ? fours ?? 'Not supplied' : 'Not supplied'} · Sixes: {inn.batsmen.length ? sixes ?? 'Not supplied' : 'Not supplied'} · Extras: {inn.extras?.total ?? 'Not supplied'}</p><Partnerships rows={inn.partnerships} /></div>
     })}
-    <p className="text-xs text-slate-500">Shot direction, control percentage, wagon zones, pitch maps and dot-ball percentages require delivery-level source data not exposed by this adapter. They are not inferred from totals or partial commentary.</p>
+    <details className="text-xs text-slate-500"><summary className="cursor-pointer">Additional chart availability</summary><p className="mt-2">Wagon wheel, shot control and pitch maps: not supplied for this match.</p></details>
   </section>
 }
