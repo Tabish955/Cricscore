@@ -22,15 +22,16 @@ function coverageBanner(view: Scorecard) {
 }
 
 export interface PlayerLinkContext {
+  provider?: string
   matchId: string
   league: string | null
   date: string | null
 }
 
 function playerHref(id: string, name: string, ctx?: PlayerLinkContext): string {
-  const base = `/players/espn/${encodeURIComponent(id)}`
-  if (!ctx?.matchId || !ctx.league) return base
-  const p = new URLSearchParams({ match: ctx.matchId, league: ctx.league, name })
+  const base = `/players/${ctx?.provider==='cb'?'cb':'espn'}/${encodeURIComponent(id)}`
+  if (!ctx?.matchId) return `${base}?${new URLSearchParams({name})}`
+  const p = new URLSearchParams({ match: ctx.matchId, ...(ctx.league?{league:ctx.league}:{}), name })
   if (ctx.date) p.set('date', ctx.date)
   return `${base}?${p.toString()}`
 }
@@ -115,7 +116,7 @@ export function ScorecardView({ view, stale, refreshedAt, onRefresh, isFetching,
                     <tr key={`${b.id ?? b.name}-${i}`} className="border-b border-edge/60 last:border-0 odd:bg-slate-50/40">
                       <td className="px-2 py-1.5 text-[10px] tabular text-slate-400">{b.position}</td>
                       <th scope="row" className="sticky-col bg-inherit px-2 py-1.5 text-left text-xs font-semibold text-slate-800">
-                        {b.id && (!teams || teams.provider === 'espn') ? (
+                        {b.id && (!teams || ['espn','cb'].includes(teams.provider)) ? (
                           <Link href={playerHref(b.id, b.name, matchContext)} className="hover:text-pine-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass rounded-sm"><span className="inline-flex items-center gap-2"><PlayerAvatar provider={teams?.provider ?? 'espn'} playerId={b.id} name={b.name} size={28} />{b.name}</span></Link>
                         ) : b.name}
                         {b.isBatting ? <span title="At the crease (flag as published)" aria-label="at the crease"> •</span> : null}
@@ -151,7 +152,7 @@ export function ScorecardView({ view, stale, refreshedAt, onRefresh, isFetching,
                   {inn.bowlers.map((b, i) => (
                     <tr key={`${b.id ?? b.name}-${i}`} className="border-b border-edge/60 last:border-0 odd:bg-slate-50/40">
                       <th scope="row" className="sticky-col bg-inherit px-2 py-1.5 text-left text-xs font-semibold text-slate-800">
-                        {b.id && (!teams || teams.provider === 'espn') ? (
+                        {b.id && (!teams || ['espn','cb'].includes(teams.provider)) ? (
                           <Link href={playerHref(b.id, b.name, matchContext)} className="hover:text-pine-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass rounded-sm"><span className="inline-flex items-center gap-2"><PlayerAvatar provider={teams?.provider ?? 'espn'} playerId={b.id} name={b.name} size={28} />{b.name}</span></Link>
                         ) : b.name}
                       </th>

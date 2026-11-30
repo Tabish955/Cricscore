@@ -18,7 +18,8 @@ it('loads Cricbuzz scorecard without an ESPN league and does not alias Cricbuzz 
  const view=render(<QueryClientProvider client={client}><MatchCenter provider="cb" matchId="165363" league={null} date={null} tab="scorecard" /></QueryClientProvider>)
  await screen.findByText('Yash Dhull')
  expect(calls.some(url=>url==='/api/cricket/cb/match/165363/scorecard')).toBe(true)
- expect(screen.queryByRole('link',{name:/Yash Dhull/})).toBeNull()
+ expect(screen.getByRole('link',{name:/Yash Dhull/}).getAttribute('href')).toContain('/players/cb/1234?')
+ expect(calls.some(url=>url.includes('/espn/player/1234'))).toBe(false)
  view.unmount();client.clear()
 })
 it('does not silently discard the deployed nested Cricbuzz scorecard envelope',()=>{

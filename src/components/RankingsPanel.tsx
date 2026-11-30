@@ -1,4 +1,6 @@
 'use client'
+import Link from 'next/link'
+import {PlayerAvatar} from '@/components/PlayerAvatar'
 import {useState} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {TeamBadge} from '@/components/TeamBadge'
@@ -22,7 +24,7 @@ export function RankingsPanel(){
   <p className="mb-3 text-xs text-slate-500">Official categories: teams, batting, bowling and all-rounders. ICC does not publish a separate fielding ranking.</p>
   {q.isPending?<LoadingCard label="Fetching rankings…"/>:q.isError&&!q.data?<ErrorState title="Rankings unavailable" detail={q.error instanceof Error?q.error.message:undefined} onRetry={()=>q.refetch()}/>:<>
    {q.isError?<p role="status">Refresh failed. Showing the last successfully retrieved rankings.</p>:null}
-   <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-left"><th className="p-2">Rank</th><th className="p-2">{category==='teams'?'Team':'Player'}</th><th className="p-2 text-right">Rating</th></tr></thead><tbody>{rows.map(r=><tr key={`${r.rank}:${r.id}`} className="border-b"><td className="p-2 tabular-nums">{r.rank}</td><th scope="row" className="p-2 text-left"><span className="flex items-center gap-2"><TeamBadge assetKey={`rankings:${r.country}`} name={r.country??r.name} flagUrl={r.team?.flagUrl} flagHighResUrl={r.team?.flagHighResUrl} size="xs"/><span>{r.name}{category!=='teams'?<span className="block text-xs font-normal text-slate-500">{r.country}</span>:null}</span></span></th><td className="p-2 text-right tabular-nums">{r.rating}</td></tr>)}</tbody></table></div>
+   <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-left"><th className="p-2">Rank</th><th className="p-2">{category==='teams'?'Team':'Player'}</th><th className="p-2 text-right">Rating</th></tr></thead><tbody>{rows.map(r=><tr key={`${r.rank}:${r.id}`} className="border-b"><td className="p-2 tabular-nums">{r.rank}</td><th scope="row" className="p-2 text-left"><span className="flex items-center gap-2"><TeamBadge assetKey={`rankings:${r.country}`} name={r.country??r.name} flagUrl={r.team?.flagUrl} flagHighResUrl={r.team?.flagHighResUrl} size="xs"/><span>{category==='teams'?r.name:<Link href={`/players/cb/${encodeURIComponent(r.id)}?${new URLSearchParams({name:r.name})}`} className="inline-flex items-center gap-2 hover:underline"><PlayerAvatar provider="cb" playerId={r.id} name={r.name} size={28}/>{r.name}</Link>}{category!=='teams'?<span className="block text-xs font-normal text-slate-500">{r.country}</span>:null}</span></span></th><td className="p-2 text-right tabular-nums">{r.rating}</td></tr>)}</tbody></table></div>
    {!rows.length?<p className="py-3">No rankings published for this selection.</p>:null}
    <p className="mt-3 text-xs text-slate-500">{q.data?.coverage} Refreshes every five minutes. Retrieved {q.data?.fetchedAt?new Date(q.data.fetchedAt).toLocaleString():'—'}.</p>
    <a href={q.data?.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-xs underline">Rankings source</a>

@@ -13,7 +13,8 @@ export function parseAnalytics(raw: unknown, matchId: string) {
     const espn = u.origin === 'https://site.web.api.espn.com' && /^\/apis\/site\/v2\/sports\/cricket\/\d{1,12}\/playbyplay$/.test(u.pathname)
       && u.searchParams.get('event') === matchId && u.searchParams.get('page') === '1'
       && [...u.searchParams.keys()].every(k => ['event','page'].includes(k))
-    if ((!ci && !espn) || u.username || u.password || u.hash) throw new Error('Invalid analytics source')
+    const cb = u.origin==='https://www.cricbuzz.com' && u.pathname===`/live-cricket-scores/${matchId}` && !u.search
+    if ((!ci && !espn && !cb) || u.username || u.password || u.hash) throw new Error('Invalid analytics source')
   } else if (data.innings.some(i => i.points.length)) throw new Error('Missing analytics source')
   for (const inn of data.innings) {
     inn.points.sort((a,b) => a.legalBalls-b.legalBalls)

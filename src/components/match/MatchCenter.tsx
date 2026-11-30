@@ -84,7 +84,7 @@ function espnSeed(matchId: string, league: string | null, date: string | null): 
 }
 
 function genericSeed(provider: string, matchId: string): MatchView {
-  return { ...espnSeed(matchId, null, null), key: `${provider}:${matchId}`, provider: provider as MatchView['provider'], source: provider, links: { detail: provider === 'crex' || provider === 'cb' ? `/${provider}/match/${matchId}` : null, scorecard: provider === 'crex' || provider === 'cb' ? `/${provider}/match/${matchId}/scorecard` : null, commentary: provider === 'crex' || provider === 'cb' ? `/${provider}/match/${matchId}/commentary` : null, squads: null, upstream: null } }
+  return { ...espnSeed(matchId, null, null), key: `${provider}:${matchId}`, provider: provider as MatchView['provider'], source: provider, links: { detail: provider === 'crex' || provider === 'cb' ? `/${provider}/match/${matchId}` : null, scorecard: provider === 'crex' || provider === 'cb' ? `/${provider}/match/${matchId}/scorecard` : null, commentary: provider === 'crex' || provider === 'cb' ? `/${provider}/match/${matchId}/commentary` : null, squads: provider==='cb'?`/cb/match/${matchId}/squads`:null, upstream: null } }
 }
 
 export function MatchCenter({ provider, matchId, league, date, tab }: { provider: 'espn' | 'crex' | 'cb' | 'cricinfo'; matchId: string; league: string | null; date: string | null; tab: string }) {
@@ -140,7 +140,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
 
   const squadsQ = useQuery({
     queryKey: ['squads', seed.key, league],
-    enabled: isEspn && activeTab === 'squads' && !!seed.links.squads,
+    enabled: (isEspn || provider==='cb') && activeTab === 'squads' && !!seed.links.squads,
     queryFn: ({ signal }) => fetchSquads(seed, signal),
     refetchInterval: isLive ? POLL.squads : false,
     placeholderData: keepPreviousData,
@@ -307,7 +307,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
       </section>
 
       {/* Runs bar: the latest balls of this over, for live matches with coverage */}
-      {effLive && canDeepDive ? <OverStrip match={headerMatch} isLive={effLive} /> : null}
+      {effLive && !!headerMatch.links.commentary ? <OverStrip match={headerMatch} isLive={effLive} /> : null}
 
       {/* Tabs */}
       <div role="tablist" aria-label="Match sections" className="flex gap-1 overflow-x-auto border-b border-edge pb-2 pt-1">
@@ -339,7 +339,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
 
       {provider === 'crex' && match.links.upstream && /^https:\/\//.test(match.links.upstream) ? <a className="text-sm font-semibold underline" href={match.links.upstream!} target="_blank" rel="noopener noreferrer">Open full match details (external) ↗</a> : null}
       {/* Panels */}
-      {activeTab === 'statistics' ? (canDeepDive ? <MatchStatistics match={match} scorecard={scorecardQ.data?.data} /> : <LimitedCoverage what="match statistics" />) : null}
+      {activeTab === 'statistics' ? ((canDeepDive || provider==='cb') ? <MatchStatistics match={match} scorecard={scorecardQ.data?.data} /> : <LimitedCoverage what="match statistics" />) : null}
       {activeTab === 'overview' ? (
         <OverviewNotices match={match} canDeepDive={canDeepDive} />
       ) : null}
@@ -348,7 +348,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
           scorecardQ.isPending ? <LoadingCard label="Fetching scorecard…" /> : scorecardQ.isError && !scorecardQ.data ? (
             <ErrorState title="Scorecard unavailable" detail={scorecardQ.error instanceof Error ? scorecardQ.error.message : undefined} onRetry={() => scorecardQ.refetch()} />
           ) : scorecardQ.data ? (
-            <ScorecardView view={scorecardQ.data.data} stale={scorecardQ.isError} refreshedAt={scorecardQ.dataUpdatedAt} onRefresh={() => scorecardQ.refetch()} isFetching={scorecardQ.isFetching} matchContext={{ matchId, league, date }} teams={{ provider: match.provider, 1: match.team1, 2: match.team2 }} />
+            <ScorecardView view={scorecardQ.data.data} stale={scorecardQ.isError} refreshedAt={scorecardQ.dataUpdatedAt} onRefresh={() => scorecardQ.refetch()} isFetching={scorecardQ.isFetching} matchContext={{ provider, matchId, league, date }} teams={{ provider: match.provider, 1: match.team1, 2: match.team2 }} />
           ) : null
         ) : (
           <LimitedCoverage what="a full batting/bowling scorecard" />
@@ -362,7 +362,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
         )
       ) : null}
       {activeTab === 'squads' ? (
-        canDeepDive ? (
+        (canDeepDive || provider==='cb') ? (
           squadsQ.isPending ? <LoadingCard label="Fetching squads…" /> : squadsQ.isError && !squadsQ.data ? (
             <ErrorState title="Squads unavailable" detail={squadsQ.error instanceof Error ? squadsQ.error.message : undefined} onRetry={() => squadsQ.refetch()} />
           ) : squadsQ.data ? (

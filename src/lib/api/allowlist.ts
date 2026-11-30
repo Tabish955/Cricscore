@@ -12,13 +12,14 @@ export const PRODUCTION_API_ORIGIN = 'https://cricketapi-beryl.vercel.app'
 /** Every upstream path we are willing to touch. */
 const PATH_PATTERNS: RegExp[] = [
   /^health$/,
+  /^cb\/player\/[1-9]\d{0,11}$/,
   /^competitions\/archive\/\d{4}$/,
   /^competitions\/cb\/\d{1,12}\/standings$/,
   /^rankings\/(men|women)\/(teams|batting|bowling|all-rounder)$/,
   /^sources\/status$/,
   // Lists and search
   /^cb\/(live|recent|upcoming|search)$/,
-  /^cb\/match\/\d{1,12}(\/(scorecard|commentary))?$/,
+  /^cb\/match\/\d{1,12}(\/(scorecard|commentary|squads|analytics))?$/,
   /^matches\/(live|recent|upcoming)$/,
   /^espn\/(live|recent|upcoming)$/,
   /^crex\/(live|recent|upcoming)$/,

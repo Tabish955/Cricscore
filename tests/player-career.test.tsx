@@ -31,7 +31,7 @@ it('drops career data with unsafe or conflicting source URLs', () => {
 })
 it('allowlists only bounded numeric ESPN profile paths', () => {
   expect(checkUpstreamPath('espn/player/300631', '').ok).toBe(true)
-  for (const path of ['espn/player/0', 'espn/player/abc', 'cb/player/300631', 'espn/player/300631/bio']) expect(checkUpstreamPath(path, '').ok).toBe(false)
+  for (const path of ['espn/player/0', 'espn/player/abc', 'cb/player/abc', 'espn/player/300631/bio']) expect(checkUpstreamPath(path, '').ok).toBe(false)
 })
 it('loads profile independently when match context is absent and removes obsolete notice', async () => {
   const fetcher = vi.fn().mockImplementation(async()=>new Response(JSON.stringify(payload()), { status: 200 })); vi.stubGlobal('fetch', fetcher)

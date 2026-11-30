@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import type { Provider, SquadsView, TeamView } from '@/lib/api/normalize'
 import { CoverageNote } from '@/components/States'
@@ -43,7 +44,7 @@ export function SquadsPanel({ view, provider = 'espn', team1 = null, team2 = nul
             <PlayerAvatar provider={provider} playerId={p.id} name={p.name} size={28} />
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-bold text-slate-800">{p.name}</span>
+                <span className="text-xs font-bold text-slate-800">{p.id&&['espn','cb'].includes(provider)?<Link className="hover:underline" href={`/players/${provider}/${p.id}?${new URLSearchParams({name:p.name})}`}>{p.name}</Link>:p.name}</span>
                 {p.isCaptain ? <span className="rounded bg-amber-100 px-1 py-0.5 text-[8px] font-black uppercase text-amber-900 ring-1 ring-amber-300" title="Captain (flag as published)">C</span> : null}
                 {p.isStarter ? <span className="rounded bg-emerald-100 px-1 py-0.5 text-[8px] font-black uppercase text-emerald-800 ring-1 ring-emerald-300" title="Starter (flag as published)">XI</span> : null}
               </span>

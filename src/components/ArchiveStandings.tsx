@@ -1,4 +1,5 @@
 'use client'
+import {matchesCompetition} from '@/lib/competition-search'
 import {useState} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {ErrorState,LoadingCard} from '@/components/States'
@@ -12,9 +13,11 @@ export function ArchiveStandings(){
  const [year,setYear]=useState(String(new Date().getUTCFullYear())),[search,setSearch]=useState(''),[id,setId]=useState('')
  const q=useQuery({queryKey:['competition-archive',year],retry:false,queryFn:({signal})=>read<{competitions:Competition[];coverage:string}>(`competitions/archive/${year}`,signal)})
  const table=useQuery({queryKey:['archive-table',year,id],enabled:!!id,retry:false,queryFn:({signal})=>read<Table>(`competitions/cb/${id}/standings?year=${year}`,signal)})
- const entries=(q.data?.competitions??[]).filter(c=>c.name.toLowerCase().includes(search.trim().toLowerCase()))
+ const entries=(q.data?.competitions??[]).filter(c=>matchesCompetition(c.name,search))
  return <section aria-label="Historical standings" className="rounded-xl border border-edge bg-card p-4">
  <h2 className="text-lg font-bold text-pine-900">Historical competitions</h2>
+ <div className="my-2 flex flex-wrap gap-2">{['IPL','PSL','Mens BBL','WBBL','CPL','BPL'].map(q=><button key={q} type="button" className="rounded border px-3 py-1 text-sm" onClick={()=>{setSearch(q);setId('')}}>{q}</button>)}</div>
+ <p className="text-xs text-slate-500">Search full names or abbreviations. For a cross-year season such as BBL 2024–25, select its starting archive year, 2024.</p>
  <div className="my-3 flex flex-wrap gap-3"><label>Archive year <select aria-label="Archive year" className="rounded border p-2" value={year} onChange={e=>{setYear(e.target.value);setId('')}}>{Array.from({length:new Date().getUTCFullYear()-1799},(_,i)=>String(new Date().getUTCFullYear()-i)).map(y=><option key={y}>{y}</option>)}</select></label>
  <label className="grow">Competition <input aria-label="Search historical competitions" type="search" placeholder="Search this year's archive" className="ml-2 rounded border p-2" value={search} onChange={e=>setSearch(e.target.value)}/></label></div>
  {q.isPending?<LoadingCard label="Loading competition archive…"/>:q.isError?<ErrorState title="Archive unavailable" detail={q.error.message} onRetry={()=>q.refetch()}/>:<>

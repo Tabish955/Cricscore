@@ -717,7 +717,7 @@ export function normalizeCommentary(json: unknown): CommentaryPageView {
     // Using Math.floor avoids the "41.1.1" double-decimal that broke ball-parsing.
     const overBase = overNum !== null ? String(Math.floor(overNum)) : str(over)
     const ballStr = str(raw.ball)
-    const overLabel = ballStr ? (overBase ? `${overBase}.${ballStr}` : ballStr) : overBase || '–'
+    const overLabel = ballStr ? (overBase ? `${overBase}.${ballStr}` : ballStr) : overNum !== null && !Number.isInteger(overNum) ? str(over) : overBase || '–'
     const inningsId = num(raw.inningsId)
     const id = str(raw.id)
     const key = id || `${inningsId ?? 'x'}:${overLabel}:${i}:${str(raw.text).slice(0, 24)}`

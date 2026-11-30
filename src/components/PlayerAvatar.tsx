@@ -25,10 +25,10 @@ export function PlayerAvatar({ provider = 'espn', playerId, name, size = 32 }: {
   const initials = name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '?'
   return <span className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-pine-100 text-[10px] font-bold text-pine-800" style={{width:size,height:size}} aria-hidden="true">
     {initials}
-    {client && provider === 'espn' && /^[1-9]\d{0,11}$/.test(playerId || '') && !isSampleMode() ? <Portrait id={playerId!} size={size} /> : null}
+    {client && ['espn','cb'].includes(provider) && /^[1-9]\d{0,11}$/.test(playerId || '') && !isSampleMode() ? <Portrait provider={provider} id={playerId!} size={size} /> : null}
   </span>
 }
-function Portrait({ id, size }: { id: string; size: number }) {
+function Portrait({ id, size, provider }: { id: string; size: number; provider:string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [visible,setVisible] = useState(false)
   const [failed,setFailed] = useState<string|null>(null)
@@ -39,14 +39,16 @@ function Portrait({ id, size }: { id: string; size: number }) {
     const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setVisible(true);observer.disconnect()}},{rootMargin:'100px'})
     observer.observe(node);return ()=>observer.disconnect()
   },[])
-  const q=useQuery({queryKey:['player-summary','espn',id],enabled:visible,staleTime:3600000,retry:0,
+  const q=useQuery({queryKey:['player-summary',provider,id],enabled:visible,staleTime:3600000,retry:0,
     queryFn:({signal})=>bounded(async()=>{
       signal.throwIfAborted()
-      const r=await fetch(`/api/cricket/espn/player/${id}/summary`,{signal,cache:'no-store'})
+      const r=await fetch(provider==='cb'?`/api/cricket/cb/player/${id}`:`/api/cricket/espn/player/${id}/summary`,{signal,cache:'no-store'})
       if(!r.ok)throw Error('Portrait unavailable')
-      return parseCareerProfile(await r.json(),id)
+      const json=await r.json()
+      if(provider==='cb'){const p=json.result?.player;return {imageUrl:json.success&&p?.found&&String(p.playerId)===id&&String(p.publishedPlayerId)===id?p.imageUrl:null}}
+      return parseCareerProfile(json,id)
     })})
-  const fallback=useQuery({queryKey:['player-profile','espn',id],enabled:visible && q.isSuccess && !q.data?.imageUrl,staleTime:3600000,retry:0,
+  const fallback=useQuery({queryKey:['player-profile','espn',id],enabled:provider==='espn' && visible && q.isSuccess && !q.data?.imageUrl,staleTime:3600000,retry:0,
     queryFn:({signal})=>careerBounded(async()=>{
       signal.throwIfAborted()
       const r=await fetch(`/api/cricket/espn/player/${id}`,{signal,cache:'no-store'})

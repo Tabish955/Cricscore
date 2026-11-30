@@ -15,8 +15,8 @@ export function MatchStatistics({ match, scorecard }: { match: MatchView; scorec
   const [selected, setSelected] = useState('all')
   const qs = new URLSearchParams()
   try { const link = new URL(match.links.detail || '', 'https://cricketapi-beryl.vercel.app'); const league = link.searchParams.get('league'); if (league) qs.set('league', league) } catch { /* no context */ }
-  const endpoint = qs.has('league') ? toProxyUrl(`/espn/match/${match.matchId}/analytics?${qs}`) : null
-  const q = useQuery({ queryKey: ['analytics', match.key, qs.toString()], enabled: match.provider === 'espn' && !!endpoint && !isSampleMode(), staleTime: 30000, refetchInterval: match.live ? 60000 : false, retry: 1,
+  const endpoint = match.provider==='cb'?toProxyUrl(`/cb/match/${match.matchId}/analytics`):qs.has('league') ? toProxyUrl(`/espn/match/${match.matchId}/analytics?${qs}`) : null
+  const q = useQuery({ queryKey: ['analytics', match.key, qs.toString()], enabled: ['espn','cb'].includes(match.provider) && !!endpoint && !isSampleMode(), staleTime: 30000, refetchInterval: match.live ? 60000 : false, retry: 1,
     queryFn: async ({ signal }) => {
       const response = await fetch(endpoint!, { cache: 'no-store', signal })
       if (!response.ok) throw new Error(`Statistics request failed (${response.status})`)

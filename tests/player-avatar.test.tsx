@@ -21,9 +21,10 @@ it('loads visible widgets without profile navigation, deduplicates requests and 
   expect(view.container.textContent).toContain('VK')
   view.unmount();client.clear()
 })
-it('does not treat Cricbuzz IDs as ESPN IDs',()=>{
-  const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher)
+it('does not treat Cricbuzz IDs as ESPN IDs',async()=>{
+  const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify({success:true,result:{player:{playerId:'1413',publishedPlayerId:'1413',found:true,imageUrl:null}}}))); vi.stubGlobal('fetch',fetcher)
   const client=new QueryClient()
   render(<QueryClientProvider client={client}><PlayerAvatar provider="cb" playerId="1413" name="Virat Kohli" /></QueryClientProvider>)
-  expect(fetcher).not.toHaveBeenCalled()
+  await waitFor(()=>expect(fetcher).toHaveBeenCalled())
+  expect(fetcher.mock.calls.every(c=>c[0]==='/api/cricket/cb/player/1413')).toBe(true)
 })

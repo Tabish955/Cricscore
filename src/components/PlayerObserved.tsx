@@ -6,6 +6,7 @@ import { fetchScorecard, fetchSquads } from '@/lib/api/client'
 import { formatInt, formatRate } from '@/lib/format'
 import { CoverageNote, ErrorState, LoadingCard } from '@/components/States'
 import { matchesPlayer, playerProfileUrl } from '@/lib/player-identity'
+import {CricbuzzPlayer} from './CricbuzzPlayer'
 import { PlayerCareer } from '@/components/PlayerCareer'
 import type { MatchView } from '@/lib/api/normalize'
 
@@ -26,16 +27,17 @@ function seedMatch(provider: string, matchId: string, league: string, date: stri
 }
 
 export function PlayerObserved({ provider, playerId, name, matchId, league, date }: { provider: string; playerId: string; name: string; matchId: string; league: string; date: string }) {
-  const canFetch = provider === 'espn' && !!matchId && !!league
+  const canFetch = !!matchId && (provider==='cb'||(provider==='espn'&&!!league))
   const seed = canFetch ? seedMatch(provider, matchId, league, date) : null
+  if(seed&&provider==='cb')seed.links={detail:`/cb/match/${matchId}`,scorecard:`/cb/match/${matchId}/scorecard`,commentary:null,squads:`/cb/match/${matchId}/squads`,upstream:null}
 
   const scorecardQ = useQuery({
-    queryKey: ['scorecard', `espn:${matchId}`, league, date],
+    queryKey: ['scorecard', `${provider}:${matchId}`, league, date],
     enabled: canFetch,
     queryFn: ({ signal }) => fetchScorecard(seed!, signal),
   })
   const squadsQ = useQuery({
-    queryKey: ['squads', `espn:${matchId}`, league],
+    queryKey: ['squads', `${provider}:${matchId}`, league],
     enabled: canFetch,
     queryFn: ({ signal }) => fetchSquads(seed!, signal),
   })
@@ -74,7 +76,7 @@ export function PlayerObserved({ provider, playerId, name, matchId, league, date
         ) : null}
       </section>
 
-      <PlayerCareer provider={provider} playerId={playerId} />
+      {provider==='cb'?<CricbuzzPlayer id={playerId}/>:<PlayerCareer provider={provider} playerId={playerId} />}
 
       <CoverageNote>
         <strong>Match performance</strong>{matchId ? ` (match ${matchId}${date ? `, ${date}` : ''})` : ''}: the tables below contain this match only, not career totals.

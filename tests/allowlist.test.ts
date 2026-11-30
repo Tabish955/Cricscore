@@ -111,6 +111,6 @@ describe('matchHref (direct reload keeps league/date)', () => {
 })
 
  it('allows only numeric Cricbuzz detail, scorecard and commentary routes',()=>{
-  for(const id of ['178611','165363'])for(const suffix of ['', '/scorecard','/commentary?page=0'])expect(toProxyUrl(`/cb/match/${id}${suffix}`)).toBe(`/api/cricket/cb/match/${id}${suffix}`)
-  for(const path of ['/cb/match/abc','/cb/match/1/admin','/cb/match/1/squads'])expect(toProxyUrl(path)).toBeNull()
+  for(const id of ['178611','165363'])for(const suffix of ['', '/scorecard','/squads','/analytics','/commentary?page=0'])expect(toProxyUrl(`/cb/match/${id}${suffix}`)).toBe(`/api/cricket/cb/match/${id}${suffix}`)
+  for(const path of ['/cb/match/abc','/cb/match/1/admin','/cb/match/1/anything'])expect(toProxyUrl(path)).toBeNull()
  })
