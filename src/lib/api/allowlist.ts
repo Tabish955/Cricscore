@@ -15,6 +15,7 @@ const PATH_PATTERNS: RegExp[] = [
   /^sources\/status$/,
   // Lists and search
   /^cb\/(live|recent|upcoming|search)$/,
+  /^cb\/match\/\d{1,12}(\/(scorecard|commentary))?$/,
   /^matches\/(live|recent|upcoming)$/,
   /^espn\/(live|recent|upcoming)$/,
   /^crex\/(live|recent|upcoming)$/,

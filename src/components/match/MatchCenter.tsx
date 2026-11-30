@@ -84,7 +84,7 @@ function espnSeed(matchId: string, league: string | null, date: string | null): 
 }
 
 function genericSeed(provider: string, matchId: string): MatchView {
-  return { ...espnSeed(matchId, null, null), key: `${provider}:${matchId}`, provider: provider as MatchView['provider'], source: provider, links: { detail: provider === 'crex' ? `/crex/match/${matchId}` : null, scorecard: provider === 'crex' ? `/crex/match/${matchId}/scorecard` : null, commentary: provider === 'crex' ? `/crex/match/${matchId}/commentary` : null, squads: null, upstream: null } }
+  return { ...espnSeed(matchId, null, null), key: `${provider}:${matchId}`, provider: provider as MatchView['provider'], source: provider, links: { detail: provider === 'crex' || provider === 'cb' ? `/${provider}/match/${matchId}` : null, scorecard: provider === 'crex' || provider === 'cb' ? `/${provider}/match/${matchId}/scorecard` : null, commentary: provider === 'crex' || provider === 'cb' ? `/${provider}/match/${matchId}/commentary` : null, squads: null, upstream: null } }
 }
 
 export function MatchCenter({ provider, matchId, league, date, tab }: { provider: 'espn' | 'crex' | 'cb' | 'cricinfo'; matchId: string; league: string | null; date: string | null; tab: string }) {
@@ -329,7 +329,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
       </div>
 
       {/* No match in current data and no deep-dive possible */}
-      {!isEspn && !listMatch && !listsPending ? (
+      {!seed.links.detail && !listMatch && !listsPending ? (
         <CoverageNote>
           This match is not in the current live, recent or upcoming lists, and no deeper detail is published for it.
           Showing only what this page knows. <a className="underline" href="/">Back to the Live Center</a>

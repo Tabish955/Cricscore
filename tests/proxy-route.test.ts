@@ -48,9 +48,19 @@ describe('same-origin proxy route', () => {
     expect(String(mockFetch.mock.calls[0]![0])).toBe('https://cricketapi-beryl.vercel.app/espn/match/1546783/scorecard?league=8661&date=20261126')
   })
 
+  it('forwards Cricbuzz scorecards for the reported IDs without ESPN context',async()=>{
+    for(const id of ['178611','165363']) {
+      vi.mocked(fetch).mockResolvedValueOnce(jsonUpstream({success:true,result:{scorecard:{innings:[]}}}))
+      const path=['cb','match',id,'scorecard']
+      const res=await routeModule.GET(makeRequest('http://localhost/api/cricket/'+path.join('/')) as never,{params:Promise.resolve({path})})
+      expect(res.status).toBe(200)
+      expect(String(vi.mocked(fetch).mock.calls.at(-1)![0])).toBe('https://cricketapi-beryl.vercel.app/cb/match/'+id+'/scorecard')
+    }
+  })
+
   it('refuses non-allowlisted paths with 403 and never calls upstream', async () => {
     const mockFetch = vi.mocked(fetch)
-    for (const path of [['admin'], ['espn', 'match', '1', '..', '..'], ['cb', 'match', '123'], ['sources', 'status', 'x']]) {
+    for (const path of [['admin'], ['espn', 'match', '1', '..', '..'], ['cb', 'match', 'abc'], ['sources', 'status', 'x']]) {
       const res = await routeModule.GET(makeRequest('http://localhost/api/cricket/' + path.join('/')) as never, { params: Promise.resolve({ path }) })
       expect(res.status).toBe(403)
     }

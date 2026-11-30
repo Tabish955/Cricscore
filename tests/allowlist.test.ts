@@ -52,7 +52,7 @@ describe('toProxyUrl', () => {
   it('refuses foreign origins and unknown paths', () => {
     expect(toProxyUrl('https://evil.example.com/espn/match/1?league=1')).toBeNull()
     expect(toProxyUrl('javascript:alert(1)')).toBeNull()
-    expect(toProxyUrl('/cb/match/123')).toBeNull() // known-failing legacy route stays out
+    expect(toProxyUrl('/cb/match/123')).toBe('/api/cricket/cb/match/123')
     expect(toProxyUrl(`${PRODUCTION_API_ORIGIN}/admin/panel`)).toBeNull()
   })
 })
@@ -109,3 +109,8 @@ describe('matchHref (direct reload keeps league/date)', () => {
     expect(matchHref({ ...base, provider: 'crex', links: { detail: null, scorecard: null, commentary: null, squads: null, upstream: null } })).toBe('/match/crex/1546783')
   })
 })
+
+ it('allows only numeric Cricbuzz detail, scorecard and commentary routes',()=>{
+  for(const id of ['178611','165363'])for(const suffix of ['', '/scorecard','/commentary?page=0'])expect(toProxyUrl(`/cb/match/${id}${suffix}`)).toBe(`/api/cricket/cb/match/${id}${suffix}`)
+  for(const path of ['/cb/match/abc','/cb/match/1/admin','/cb/match/1/squads'])expect(toProxyUrl(path)).toBeNull()
+ })
