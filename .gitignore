@@ -1,12 +1,37 @@
+# Dependencies and generated output
 node_modules/
 .next/
 out/
 dist/
+coverage/
 *.tsbuildinfo
 next-env.d.ts
-.env
-.env.local
-.vercel
-coverage/
 playwright-report/
 test-results/
+.vercel/
+.cache/
+
+# Keep examples public, never real configuration or private audit findings
+.env*
+!.env.example
+!.env.*.example
+AUDIT.md
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+npm-debug.log*
+
+# Workstation, credentials and delivery artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.netrc
+.npmrc.local
+*.zip
+*.bak
+*.orig
+# Design/agent tooling is local, not part of the runtime
+.agents/

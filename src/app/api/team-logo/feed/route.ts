@@ -99,6 +99,8 @@ export async function GET(req: NextRequest) {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=3600',
         'X-Content-Type-Options': 'nosniff',
+        // SVGs remain usable as images but cannot execute as same-origin documents.
+        'Content-Security-Policy': "sandbox; default-src 'none'",
       },
     })
   } catch {

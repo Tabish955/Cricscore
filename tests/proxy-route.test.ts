@@ -106,3 +106,13 @@ describe('same-origin proxy route', () => {
     expect(res.status).toBe(405)
   })
 })
+
+it('fails safely when the upstream body breaks after headers', async () => {
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(new ReadableStream({
+    start(controller) { controller.error(new Error('private upstream internals')) },
+  }), { headers: { 'content-type': 'application/json' } }))
+  const res = await routeModule.GET(makeRequest('http://localhost/api/cricket/cb/live') as never, { params: Promise.resolve({ path: ['cb', 'live'] }) })
+  expect(res.status).toBe(502)
+  expect(JSON.stringify(await res.json())).not.toContain('private upstream internals')
+  expect(res.headers.get('cache-control')).toContain('no-store')
+})

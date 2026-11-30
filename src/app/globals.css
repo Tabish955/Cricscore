@@ -324,3 +324,23 @@ main > div > div > h1, main > div > h1 { font-family: 'Barlow Condensed', sans-s
 }
 
 .match-score [role='status'] > span { color: #bccbda; }
+
+/* Matchday finishing pass: restrained navy chrome and readable, touch-first controls. */
+.primary-nav { scrollbar-width: thin; scrollbar-color: #b5c0ce transparent; }
+.primary-nav a { scroll-margin-inline: 1rem; }
+.primary-nav a[aria-current='page'] { background: #f3f5f8; }
+.board-density[aria-pressed='true'] { background: var(--pine-950); color: white; border-color: var(--pine-950); }
+html[data-board-density='compact'] .match-card > a > .flex { min-height: 46px; padding-block: 6px; }
+html[data-board-density='compact'] .match-card > div:first-child { min-height: 48px; padding-block: 8px; }
+.match-card:focus-within { border-color: var(--pine-700); }
+.matchday h1 { text-wrap: balance; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .primary-nav a, .board-density { transition: background-color 140ms ease, color 140ms ease; }
+}
+@media (max-width: 639px) {
+  .primary-nav { scroll-snap-type: x proximity; }
+  .primary-nav a { scroll-snap-align: start; padding-inline: .85rem; }
+  .matchday-tabs { width: 100%; }
+  .matchday-tabs [role='tab'] { flex: 1; min-height: 48px; }
+  .matchday-rail { border-top: 1px solid var(--edge); padding-top: 1.5rem; }
+}

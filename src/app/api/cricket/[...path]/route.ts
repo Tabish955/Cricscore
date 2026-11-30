@@ -16,6 +16,7 @@ const UPSTREAM_TIMEOUT_MS = 45_000 // cold starts can take tens of seconds
 async function readBodyWithCap(res: Response): Promise<{ text: string; truncated: boolean }> {
   const declared = Number(res.headers.get('content-length') ?? 0)
   if (declared > MAX_BODY_BYTES) {
+    await res.body?.cancel()
     return { text: '', truncated: true }
   }
   if (!res.body) {
@@ -84,7 +85,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
     )
   }
 
-  const { text, truncated } = await readBodyWithCap(upstream)
+  let text: string
+  let truncated: boolean
+  try {
+    ;({ text, truncated } = await readBodyWithCap(upstream))
+  } catch {
+    return jsonResponse({ success: false, error: 'The cricket API response was interrupted. Please retry.' }, 502)
+  }
   if (truncated) {
     return jsonResponse({ success: false, error: 'Upstream response exceeded the size limit.' }, 502)
   }

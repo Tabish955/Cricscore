@@ -8,6 +8,7 @@ import { listPollInterval } from '@/lib/polling'
 import { useOnlineStatus, useDebouncedValue } from '@/lib/hooks'
 import { rememberTeamAssets } from '@/lib/storage'
 import { MatchCard } from '@/components/MatchCard'
+import { BoardDensity } from '@/components/BoardDensity'
 import { HeroMatch } from '@/components/HeroMatch'
 import { FetchStatus } from '@/components/FetchStatus'
 import { LoadingCard, EmptyState, ErrorState } from '@/components/States'
@@ -165,6 +166,7 @@ export default function HomePage() {
       </div>
 
       {text || format !== 'all' || series !== 'all' ? <div className="flex items-center justify-between gap-3 text-xs text-slate-600"><span>{filtered.length} matching {filtered.length === 1 ? 'match' : 'matches'}</span><button type="button" className="min-h-[44px] font-semibold text-brass hover:underline" onClick={()=>{setText('');setFormat('all');setSeries('all')}}>Clear filters</button></div> : null}
+      <div className="flex items-center justify-between gap-4 border-t border-edge pt-4"><p className="text-xs text-slate-500">{TABS.find(t => t.id === tab)?.hint}</p><BoardDensity /></div>
       {/* Content */}
       {query.isPending ? (
         <LoadingCard label={`Fetching ${tab} matches…`} />

@@ -17,7 +17,7 @@ export function HeaderNav() {
   const pathname = usePathname()
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
   return (
-    <nav aria-label="Primary" className="order-3 -mx-1 flex w-full gap-0.5 overflow-x-auto pb-0.5 lg:order-none lg:ml-auto lg:w-auto lg:overflow-visible lg:pb-0">
+    <nav aria-label="Primary" className="primary-nav order-3 -mx-1 flex w-full gap-0.5 overflow-x-auto pb-0.5 lg:order-none lg:ml-auto lg:w-auto lg:overflow-visible lg:pb-0">
       {NAV.map((item) => {
         const active = isActive(item.href)
         return (
