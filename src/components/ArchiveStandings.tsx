@@ -4,7 +4,7 @@ import {useState} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {ErrorState,LoadingCard} from '@/components/States'
 type Competition={id:string;name:string;dates:string;sourceUrl:string}
-type Table={groups:{name:string;columns:string[];rows:string[][]}[];sourceUrl:string;name:string}
+type Table={groups:{name:string;columns:string[];rows:string[][]}[];sourceUrl:string;name:string;sourceProvider?:string;coverage?:string}
 async function read<T>(path:string,signal:AbortSignal):Promise<T>{
  const r=await fetch(`/api/cricket/${path}`,{cache:'no-store',signal});const j=await r.json();
  if(!r.ok||!j.success)throw new Error(j.error?.message||`Request failed (HTTP ${r.status})`);return j.result as T
@@ -24,6 +24,6 @@ export function ArchiveStandings(){
  <p className="text-xs text-slate-500">{q.data?.coverage} {entries.length} matching entries. Archive-year availability depends on the source.</p>
  <ul aria-label="Historical competition suggestions" className="my-3 max-h-64 divide-y overflow-y-auto">{entries.map(c=><li key={c.id}><button type="button" aria-pressed={id===c.id} onClick={()=>setId(c.id)} className="w-full p-2 text-left text-sm hover:bg-pine-50">{c.name}<span className="ml-2 text-xs text-slate-500">{c.dates}</span></button></li>)}</ul>
  {!entries.length?<p>No matching competitions in this archive year. Try a different year or name.</p>:null}</>}
- {id?table.isPending?<LoadingCard label="Loading historical table…"/>:table.isError?<ErrorState title="Historical table unavailable" detail={table.error.message} onRetry={()=>table.refetch()}/>:table.data?<div><h3 className="font-bold">{table.data.name}</h3>{table.data.groups.map((g,i)=><div key={i} className="my-3 overflow-x-auto"><h4>{g.name}</h4><table className="w-full text-sm"><thead><tr>{g.columns.map((c,i)=><th key={i} className="p-2 text-left">{c}</th>)}</tr></thead><tbody>{g.rows.map((r,i)=><tr key={i} className="border-t">{r.map((v,i)=><td key={i} className="p-2">{v}</td>)}</tr>)}</tbody></table></div>)}{!table.data.groups.length?<p>No points table published for this competition.</p>:null}<a className="text-xs underline" href={table.data.sourceUrl} target="_blank" rel="noreferrer">View published table</a></div>:null:null}
+ {id?table.isPending?<LoadingCard label="Loading historical table…"/>:table.isError?<ErrorState title="Historical table unavailable" detail={table.error.message} onRetry={()=>table.refetch()}/>:table.data?<div><h3 className="font-bold">{table.data.name}</h3>{table.data.coverage?<p className="my-2 text-xs text-slate-500">{table.data.coverage}</p>:null}{table.data.groups.map((g,i)=><div key={i} className="my-3 overflow-x-auto"><h4>{g.name}</h4><table className="w-full text-sm"><thead><tr>{g.columns.map((c,i)=><th key={i} className="p-2 text-left">{c}</th>)}</tr></thead><tbody>{g.rows.map((r,i)=><tr key={i} className="border-t">{r.map((v,i)=><td key={i} className="p-2">{v}</td>)}</tr>)}</tbody></table></div>)}{!table.data.groups.length?<p>No points table published for this competition.</p>:null}<a className="text-xs underline" href={table.data.sourceUrl} target="_blank" rel="noreferrer">{table.data.sourceProvider==='pcb'?'View official PCB table':'View published table'}</a></div>:null:null}
  </section>
 }
