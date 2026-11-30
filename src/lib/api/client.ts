@@ -87,7 +87,12 @@ async function proxyGet(proxyUrl: string, signal?: AbortSignal): Promise<unknown
   if (!/^\/api\/cricket\//.test(proxyUrl)) {
     throw new ApiError('Refusing to fetch a non-proxy URL.')
   }
-  const res = await fetch(proxyUrl, { cache: 'no-store', signal })
+  const timeout = AbortSignal.timeout(20_000)
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout
+  const res = await fetch(proxyUrl, { cache: 'no-store', signal: requestSignal }).catch(error => {
+    if (timeout.aborted) throw new ApiError('The cricket service took longer than 20 seconds. Please retry.', 504)
+    throw error
+  })
   let body: unknown = null
   try {
     body = await res.json()
@@ -188,13 +193,13 @@ export async function fetchSportskeedaStandings(slug: string, signal?: AbortSign
   return { data: normalizeSportskeedaStandings(json), fetchedAtMs: Date.now() }
 }
 
-export async function fetchStandings(leagueId: string, signal?: AbortSignal): Promise<Fetched<StandingsView>> {
+export async function fetchStandings(leagueId: string, signal?: AbortSignal, season?: string): Promise<Fetched<StandingsView>> {
   if (!/^\d{1,12}$/.test(leagueId)) throw new ApiError('A numeric league id is required.')
   if (isSampleMode()) {
     const json = leagueId === SAMPLE_LEAGUE ? sampleStandings : sampleEmptyStandings(leagueId)
     return { data: normalizeStandings(json), fetchedAtMs: Date.now() }
   }
-  const json = await proxyGet(`/api/cricket/espn/standings/${leagueId}`, signal)
+  const json = await proxyGet(`/api/cricket/espn/standings/${leagueId}${season ? `?season=${season}` : ''}`, signal)
   return { data: normalizeStandings(json), fetchedAtMs: Date.now() }
 }
 

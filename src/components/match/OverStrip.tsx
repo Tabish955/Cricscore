@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { MatchView } from '@/lib/api/normalize'
 import { fetchLatestCommentaryItems } from '@/lib/latest-commentary'
@@ -44,6 +45,14 @@ export function OverStrip({ match, isLive }: { match: MatchView; isLive: boolean
   })
 
   const strip = buildOverStrip(query.data ?? [])
+  const scroller = useRef<HTMLDivElement>(null)
+  const deliveryKey = strip ? `${match.key}:${strip.inningsId}:` + strip.overs.flatMap(o => o.balls.map(b => `${b.key}:${b.label}`)).join('|') : ''
+  useEffect(() => {
+    const element = scroller.current
+    if (!element) return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    element.scrollTo({left: element.scrollWidth, behavior: reduced ? 'auto' : 'smooth'})
+  }, [deliveryKey])
   if (!strip) return null
 
   const totalOvers = strip.overs.length
@@ -57,7 +66,7 @@ export function OverStrip({ match, isLive }: { match: MatchView; isLive: boolean
         <span className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Runs by over</span>
         <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">{strip.inningsId !== null ? `Innings ${strip.inningsId} · ` : ''}{totalOvers} over{totalOvers === 1 ? '' : 's'} recorded</span>
       </div>
-      <div className="mt-1.5 overflow-x-auto pb-1">
+      <div ref={scroller} aria-label="Recorded deliveries" className="mt-1.5 overflow-x-auto pb-1">
         <div className="flex w-max items-center gap-3">
           {strip.overs.map((group, i) => {
             const isCurrent = i === strip.overs.length - 1

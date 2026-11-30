@@ -12,6 +12,7 @@ export const PRODUCTION_API_ORIGIN = 'https://cricketapi-beryl.vercel.app'
 /** Every upstream path we are willing to touch. */
 const PATH_PATTERNS: RegExp[] = [
   /^health$/,
+  /^rankings\/(men|women)\/(teams|batting|bowling|all-rounder)$/,
   /^sources\/status$/,
   // Lists and search
   /^cb\/(live|recent|upcoming|search)$/,
@@ -34,6 +35,7 @@ const PATH_PATTERNS: RegExp[] = [
 
 const QUERY_VALIDATORS: Record<string, (v: string) => boolean> = {
   q: (v) => v.length > 0 && v.length <= 120,
+  season: (v) => /^(19|20)\d{2}$/.test(v),
   league: (v) => /^\d{1,12}$/.test(v),
   date: (v) => /^\d{8}$/.test(v),
   page: (v) => /^\d{1,3}$/.test(v) && Number(v) <= 999,

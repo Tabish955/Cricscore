@@ -131,6 +131,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
 
   const scorecardQ = useQuery({
     queryKey: ['scorecard', 'v2-extended', seed.key, seed.links.scorecard],
+    retry: false,
     enabled: !!seed.links.scorecard,
     queryFn: ({ signal }) => fetchScorecard(seed, signal),
     refetchInterval: (detailQ.data?.data?.live ?? isLive) ? POLL.scorecardLive : false,

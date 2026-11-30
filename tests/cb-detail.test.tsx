@@ -21,3 +21,7 @@ it('loads Cricbuzz scorecard without an ESPN league and does not alias Cricbuzz 
  expect(screen.queryByRole('link',{name:/Yash Dhull/})).toBeNull()
  view.unmount();client.clear()
 })
+it('does not silently discard the deployed nested Cricbuzz scorecard envelope',()=>{
+ const payload={success:true,result:{found:true,matchId:'178611',scorecard:{matchId:'178611',innings:[{team:'Haryana Phoenix',batsmen:[{id:'1',name:'Published Batter',runs:20,balls:10}],bowlers:[]}]}}}
+ expect(normalizeScorecard(payload).innings[0]?.batsmen[0]?.name).toBe('Published Batter')
+})

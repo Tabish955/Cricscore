@@ -525,6 +525,14 @@ export interface ScorecardView {
 }
 
 export function normalizeScorecard(json: unknown): ScorecardView {
+  // CB's original response nests its scorecard; ESPN/CREX use result.innings.
+  if (json && typeof json === 'object' && 'result' in json) {
+    const result = json.result
+    if (result && typeof result === 'object' && 'scorecard' in result && !('innings' in result)) {
+      const card = result.scorecard
+      if (card && typeof card === 'object') json = {...json, result: {...result, ...card}}
+    }
+  }
   const parsed = ScorecardResponseSchema.safeParse(json)
   if (!parsed.success || !parsed.data.success) {
     throw new Error('Scorecard response did not match the expected shape.')
