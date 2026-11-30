@@ -19,6 +19,7 @@ const PATH_PATTERNS: RegExp[] = [
   /^espn\/(live|recent|upcoming)$/,
   /^crex\/(live|recent|upcoming)$/,
   /^espn\/player\/[1-9]\d{0,11}(\/summary)?$/,
+  /^crex\/match\/[a-z0-9]{1,12}(\/(scorecard|commentary))?$/i,
   // ESPN match detail family (IDs are digits)
   /^espn\/match\/\d{1,12}(\/(scorecard|squads|commentary|analytics))?$/,
   // Dated series scoreboard

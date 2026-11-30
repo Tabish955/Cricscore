@@ -23,9 +23,9 @@ export interface DisplayScore {
 
 /** Split a raw score string into the headline figure and its embedded context. */
 export function splitScoreForDisplay(score: string): DisplayScore {
-  const m = /^(\d+(?:\s*\/\s*\d+)?)\s*(.*)$/.exec(score.trim())
+  const m = /^(\d+(?:\s*\/\s*\d+)?[dD*]?(?:\s*&\s*\d+(?:\s*\/\s*\d+)?[dD*]?)*)\s*(.*)$/.exec(score.trim())
   if (!m) return { main: score.trim(), sub: '' }
-  return { main: m[1]!.replace(/\s+/g, ''), sub: (m[2] ?? '').trim() }
+  return { main: m[1]!.replace(/\s+/g, '').replace(/&/g, ' & '), sub: (m[2] ?? '').trim() }
 }
 
 /* ---------------------------------------------------------------- teamId join
@@ -45,24 +45,39 @@ export interface ScoreJoinTeam {
 const normToken = (v: string) => v.toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim()
 
 /** Find the score entry belonging to `team`, or null. Id first; name fallback. */
-export function scoreForTeam<T extends { score: string; overs: string; team: string; teamId?: string | null }>(
+export function scoreForTeam<T extends { score: string; overs: string; team: string; teamId?: string | null; inningsId?: number | null; declared?: boolean }>(
   scores: readonly T[],
   team: ScoreJoinTeam | null | undefined,
 ): T | null {
   if (!team) return null
   if (team.id) {
-    const hit = scores.find((s) => s.teamId && s.teamId === team.id)
-    if (hit) return hit
+    const hits = scores.filter((s) => s.teamId && s.teamId === team.id)
+    if (hits.length) return combineTeamInnings(hits)
   }
   const n = normToken(team.name || '')
   if (!n) return null
   return (
-    scores.find((s) => {
+    combineTeamInnings(scores.filter((s) => {
       if (s.teamId) return false // an id-bearing row belongs to exactly one side; never name-grab it
       const t = normToken(s.team)
       return t.length > 0 && (t === n || n.includes(t) || t.includes(n))
-    }) ?? null
+    }))
   )
+}
+
+/** Rows must already belong to the same provider-qualified team. */
+function combineTeamInnings<T extends { score: string; overs: string; inningsId?: number | null; declared?: boolean }>(rows: readonly T[]): T | null {
+  if (!rows.length) return null
+  const ordered = [...rows]
+  if (ordered.every(r => Number.isInteger(r.inningsId) && r.inningsId! > 0)) ordered.sort((a, b) => a.inningsId! - b.inningsId!)
+  const latest = ordered[ordered.length - 1]!
+  if (rows.length === 1 && !latest.declared) return latest
+  const figures = ordered.map(row => {
+    const { main } = splitScoreForDisplay(row.score)
+    return row.declared && !/[dD]$/.test(main) ? `${main}d` : main
+  })
+  const context = splitScoreForDisplay(latest.score).sub
+  return { ...latest, score: `${figures.join(' & ')}${context ? ` ${context}` : ''}` }
 }
 
 /** Which side of the match a score row belongs to; id first, name fallback. */

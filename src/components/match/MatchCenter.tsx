@@ -84,7 +84,7 @@ function espnSeed(matchId: string, league: string | null, date: string | null): 
 }
 
 function genericSeed(provider: string, matchId: string): MatchView {
-  return { ...espnSeed(matchId, null, null), key: `${provider}:${matchId}`, provider: provider as MatchView['provider'], source: provider, links: { detail: null, scorecard: null, commentary: null, squads: null, upstream: null } }
+  return { ...espnSeed(matchId, null, null), key: `${provider}:${matchId}`, provider: provider as MatchView['provider'], source: provider, links: { detail: provider === 'crex' ? `/crex/match/${matchId}` : null, scorecard: provider === 'crex' ? `/crex/match/${matchId}/scorecard` : null, commentary: provider === 'crex' ? `/crex/match/${matchId}/commentary` : null, squads: null, upstream: null } }
 }
 
 export function MatchCenter({ provider, matchId, league, date, tab }: { provider: 'espn' | 'crex' | 'cb' | 'cricinfo'; matchId: string; league: string | null; date: string | null; tab: string }) {
@@ -123,7 +123,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
   // --- ESPN deep-dive queries (detail + scorecard poll fast while live) ---
   const detailQ = useQuery({
     queryKey: ['match-detail', seed.key, seed.links.detail],
-    enabled: isEspn && !!seed.links.detail,
+    enabled: !!seed.links.detail,
     queryFn: ({ signal }) => fetchMatchDetail({ ...seed, ...(listMatch ?? {}), links: seed.links }, signal),
     refetchInterval: query => (query.state.data?.data?.live ?? isLive) ? POLL.matchDetailLive : false,
     placeholderData: keepPreviousData,
@@ -131,7 +131,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
 
   const scorecardQ = useQuery({
     queryKey: ['scorecard', 'v2-extended', seed.key, seed.links.scorecard],
-    enabled: isEspn && !!seed.links.scorecard,
+    enabled: !!seed.links.scorecard,
     queryFn: ({ signal }) => fetchScorecard(seed, signal),
     refetchInterval: (detailQ.data?.data?.live ?? isLive) ? POLL.scorecardLive : false,
     placeholderData: keepPreviousData,
@@ -232,7 +232,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
     // feeds on every click. Keep automatic polling and the last good score.
     if (Date.now() - refreshGate.current < 5000) return
     refreshGate.current = Date.now()
-    if (isEspn) {
+    if (seed.links.detail) {
       void detailQ.refetch({ cancelRefetch: false })
       void scorecardQ.refetch({ cancelRefetch: false })
     } else {
@@ -343,7 +343,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
         <OverviewNotices match={match} canDeepDive={canDeepDive} />
       ) : null}
       {activeTab === 'scorecard' ? (
-        canDeepDive ? (
+        seed.links.scorecard ? (
           scorecardQ.isPending ? <LoadingCard label="Fetching scorecard…" /> : scorecardQ.isError && !scorecardQ.data ? (
             <ErrorState title="Scorecard unavailable" detail={scorecardQ.error instanceof Error ? scorecardQ.error.message : undefined} onRetry={() => scorecardQ.refetch()} />
           ) : scorecardQ.data ? (
@@ -354,7 +354,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
         )
       ) : null}
       {activeTab === 'commentary' ? (
-        canDeepDive ? (
+        match.links.commentary ? (
           <CommentaryPanel match={match} league={league} date={date} isLive={effLive} />
         ) : (
           <LimitedCoverage what="ball-by-ball commentary" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseScoreText, splitScoreForDisplay } from '@/lib/score'
+import { parseScoreText, splitScoreForDisplay, scoreForTeam } from '@/lib/score'
 
 describe('parseScoreText', () => {
   it('parses a plain score with wickets', () => {
@@ -36,5 +36,21 @@ describe('splitScoreForDisplay', () => {
   })
   it('passes through unparseable strings without inventing a split', () => {
     expect(splitScoreForDisplay('Yet to bat')).toEqual({ main: 'Yet to bat', sub: '' })
+  })
+})
+
+
+describe('Test innings scoreboard', () => {
+  it('keeps both innings and declaration prominent', () => {
+    expect(splitScoreForDisplay('356 & 307/5d')).toEqual({ main: '356 & 307/5d', sub: '' })
+    expect(splitScoreForDisplay('246 & 115/1 (52 ov, target 418)')).toEqual({ main: '246 & 115/1', sub: '(52 ov, target 418)' })
+  })
+  it('joins all innings by qualified team id in innings order', () => {
+    const rows = [
+      { teamId: 'espn:1', team: 'India', inningsId: 4, score: '115/1 (52 ov, target 418)', overs: '52', declared: false },
+      { teamId: 'espn:1', team: 'India', inningsId: 2, score: '246', overs: '70', declared: false },
+    ]
+    expect(scoreForTeam(rows, { id: 'espn:1', name: 'India', short: 'IND' })).toMatchObject({score: '246 & 115/1 (52 ov, target 418)', overs: '52', inningsId: 4})
+    expect(scoreForTeam(rows, { id: 'cb:1', name: 'India', short: 'IND' })).toBeNull()
   })
 })
