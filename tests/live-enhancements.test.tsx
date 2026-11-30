@@ -12,7 +12,7 @@ it('searches competition suggestions by name and selects a season without enteri
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({success:true,result:{formats:{test:[],odi:[],t20:[]}}}))))
  const client=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0}}})
  const v=render(<QueryClientProvider client={client}><StandingsPage/></QueryClientProvider>)
- const search=screen.getByRole('searchbox')
+ const search=screen.getByRole('searchbox',{name:'Search competition'})
  await waitFor(()=>expect(screen.getByRole('list',{name:'Competition suggestions'}).children.length).toBeGreaterThan(0))
  const list=screen.getByRole('list',{name:'Competition suggestions'});const button=list.querySelector('button')!
  const name=button.textContent!;fireEvent.change(search,{target:{value:name}});fireEvent.click(screen.getByRole('button',{name}))

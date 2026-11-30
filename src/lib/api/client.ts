@@ -100,7 +100,9 @@ async function proxyGet(proxyUrl: string, signal?: AbortSignal): Promise<unknown
     body = null
   }
   if (!res.ok) {
-    throw new ApiError(`Could not load cricket data (HTTP ${res.status}). Please try again.`, res.status)
+    const message = body && typeof body === 'object' ? (body as {error?:{message?:string}|string}).error : null
+    const reason = typeof message === 'string' ? message : message?.message
+    throw new ApiError(`${reason || 'Could not load cricket data'} (HTTP ${res.status}). Request: ${proxyUrl}. Please share this request if retry fails.`, res.status)
   }
   if (body && typeof body === 'object' && (body as Record<string, unknown>).success === false) {
     throw new ApiError('Cricket data is temporarily unavailable. Please try again.', res.status)

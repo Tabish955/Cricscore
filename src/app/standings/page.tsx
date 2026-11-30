@@ -1,5 +1,6 @@
 'use client'
 
+import {ArchiveStandings} from '@/components/ArchiveStandings'
 import {RankingsPanel} from '@/components/RankingsPanel'
 import { useQueries } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
@@ -57,6 +58,9 @@ export default function StandingsPage() {
         <p className="text-[11px] text-slate-500">Follow the race for qualification: points, positions and net run rate.</p>
       </div>
 
+      <RankingsPanel />
+      <ArchiveStandings />
+
       <section aria-label="Choose a league" className="rounded-xl border border-edge bg-card p-3">
         <h2 className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Choose a competition</h2>
         <label className="mt-3 block text-sm font-semibold">Search competition
@@ -90,7 +94,6 @@ export default function StandingsPage() {
       ) : (
         <EmptyState title="Pick a league to see its table" hint="Search by competition name above—no league ID needed." />
       )}
-      <RankingsPanel />
       <CoverageNote>Empty groups usually mean bilateral series (no league table exists). Net run rate is displayed exactly as published; missing values render as a dash.</CoverageNote>
     </div>
   )
