@@ -59,6 +59,7 @@ export interface MatchView {
   team2: TeamView | null
   scores: InningsScoreView[]
   category: string
+  battingTeamId?: string | null
   live: boolean
   status: string
   state: string
@@ -276,6 +277,7 @@ export function normalizeMatch(rawInput: unknown, feedCategory?: string): MatchV
     teams: teams || [t1?.name, t2?.name].filter(Boolean).join(' vs '),
     team1: t1 ?? (split ? { id: null, name: split[0]!, short: split[0]!.slice(0, 4).toUpperCase(), imageUrl: null } : null),
     team2: t2 ?? (split ? { id: null, name: split[1]!, short: split[1]!.slice(0, 4).toUpperCase(), imageUrl: null } : null),
+    battingTeamId: str(raw.battingTeamId) || null,
     scores: normalizeScores(raw.scores),
     category,
     live,
@@ -408,6 +410,7 @@ export function normalizeMatchDetail(json: unknown, listFallback?: MatchView | n
     teams: listFallback?.teams || [teamView(raw.team1)?.name, teamView(raw.team2)?.name].filter(Boolean).join(' vs '),
     team1: mergeTeamView(raw.team1, listFallback?.team1),
     team2: mergeTeamView(raw.team2, listFallback?.team2),
+    battingTeamId: str(raw.battingTeamId) || listFallback?.battingTeamId || null,
     scores,
     category,
     live,

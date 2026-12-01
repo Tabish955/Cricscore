@@ -7,16 +7,18 @@ import { matchHref, venueLine, formatMatchDate, formatMatchTime } from '@/lib/fo
 import { TeamBadge } from './TeamBadge'
 import { RatesLine } from './RatesLine'
 import { StatusBadge } from './StatusBadge'
+import { isBatting } from '@/lib/batting'
 import { FavoriteMatchButton } from './FavoriteToggle'
 import { splitScoreForDisplay, scoreForTeam, sideForScore } from '@/lib/score'
 
 function TeamRow({ m, team }: { m: MatchView; team: MatchView['team1'] }) {
+  const batting = isBatting(m,team)
   const label = team?.name ?? 'Team to be confirmed'
   const short = team?.short ?? ''
   const hit = team ? scoreForTeam(m.scores, team) : null
   const disp = hit ? splitScoreForDisplay(hit.score) : null
   return (
-    <div className="grid min-h-[58px] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2.5">
+    <div className={`grid min-h-[58px] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-md py-2.5 ${batting ? 'border-l-4 border-brass bg-pine-50 pl-2' : ''}`}>
       <TeamBadge
         assetKey={team?.id ? `${m.provider}:${team.id}` : `${m.provider}:${label}`}
         name={label}
@@ -26,7 +28,7 @@ function TeamRow({ m, team }: { m: MatchView; team: MatchView['team1'] }) {
         size="md"
       />
       <span className="min-w-0 break-words text-base font-semibold text-ink" title={label}>
-        {label}
+        {label}{batting ? <span className="ml-2 inline-block rounded bg-pine-900 px-1.5 py-0.5 align-middle text-[10px] font-bold text-white">Batting</span> : null}
       </span>
       {hit ? (
         <span key={hit.score + hit.overs} className="score-flash score-nums col-span-2 flex min-w-0 flex-col items-end [overflow-wrap:anywhere] text-right font-display text-2xl font-black text-pine-950">

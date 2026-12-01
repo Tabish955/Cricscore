@@ -1,5 +1,6 @@
 'use client'
 
+import { isBatting } from '@/lib/batting'
 import { MatchAwards } from './MatchAwards'
 import { awaitingMatchAward } from '@/lib/award-polling'
 
@@ -268,10 +269,10 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
                 const label = team?.name ?? fallbackName ?? (side === 1 ? 'Team 1' : 'Team 2')
                 const assetKey = team?.id ? `${headerMatch.provider}:${team.id}` : `${headerMatch.provider}:${team?.name ?? (side === 1 ? 't1' : 't2')}`
                 return (
-                  <div key={side} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-white/10 py-2 last:border-b-0 last:pb-1">
+                  <div key={side} className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md border-b border-white/10 py-2 last:border-b-0 last:pb-1 ${isBatting(headerMatch,team) ? 'border-l-4 border-l-brass-light bg-white/10 pl-2' : ''}`}>
                     <TeamBadge assetKey={assetKey} name={label} short={team?.short} imageUrl={team?.imageUrl} flagUrl={team?.flagUrl} flagHighResUrl={team?.flagHighResUrl} size="md" />
                     <span className="min-w-0 break-words text-lg font-bold text-paper sm:text-xl" title={label}>
-                      {label}
+                      {label}{isBatting(headerMatch,team) ? <span className="ml-2 inline-block rounded bg-brass-light px-2 py-1 align-middle text-[10px] font-bold text-pine-950">Batting</span> : null}
                     </span>
                     <ScoreMomentButton match={headerMatch} side={side} moment={moment} onOpen={() => setMomentOpen(true)} />
                   </div>
