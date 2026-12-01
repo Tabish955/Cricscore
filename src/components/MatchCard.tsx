@@ -7,6 +7,7 @@ import { matchHref, venueLine, formatMatchDate, formatMatchTime } from '@/lib/fo
 import { TeamBadge } from './TeamBadge'
 import { RatesLine } from './RatesLine'
 import { StatusBadge } from './StatusBadge'
+import {CardWinProbability} from './match/WinProbability'
 import { isBatting } from '@/lib/batting'
 import { FavoriteMatchButton } from './FavoriteToggle'
 import { splitScoreForDisplay, scoreForTeam, sideForScore } from '@/lib/score'
@@ -108,6 +109,7 @@ export function MatchCard({ match, index }: { match: MatchView; index?: number }
         {live ? <RatesLine scores={match.scores} tone="light" /> : null}
       </Link>
 
+      <CardWinProbability match={match}/>
       <div className="mt-auto flex flex-wrap items-center gap-x-2 border-t border-edge/70 px-4 py-2 text-[10px] text-slate-400">
         {venue ? <span className="max-w-[55%] truncate" title={venue}>{venue}</span> : null}
         <span className="tabular ml-auto whitespace-nowrap" title="Times shown in your local time">{mounted ? dateText : '–'}</span>
