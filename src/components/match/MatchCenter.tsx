@@ -1,5 +1,7 @@
 'use client'
 
+import {WinProbability} from './WinProbability'
+import {ChaseEquation} from './ChaseEquation'
 import { isBatting } from '@/lib/batting'
 import { MatchAwards } from './MatchAwards'
 import { awaitingMatchAward } from '@/lib/award-polling'
@@ -280,7 +282,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
                   </div>
                 )
               })}
-              <RatesLine scores={headerMatch.scores} />
+              <RatesLine scores={headerMatch.scores} tone="light" />
             </div>
           </div>
           <div className="flex flex-col items-end gap-1">
@@ -314,6 +316,8 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
 
       {/* Runs bar: the latest balls of this over, for live matches with coverage */}
       {effLive && !!headerMatch.links.commentary ? <OverStrip match={headerMatch} isLive={effLive} /> : null}
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"><WinProbability match={headerMatch}/><ChaseEquation match={headerMatch}/></div>
 
       <MatchAwards match={match} scorecard={scorecardQ.data?.data} />
 

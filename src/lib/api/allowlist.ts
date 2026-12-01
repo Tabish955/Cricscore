@@ -15,6 +15,8 @@ const PATH_PATTERNS: RegExp[] = [
   /^cb\/player\/[1-9]\d{0,11}$/,
   /^competitions\/archive$/,
   /^competitions\/archive\/datasets$/,
+  /^competitions\/cricsheet\/[a-z0-9_]{1,80}\/matches$/,
+  /^(cb|espn)\/match\/\d{1,12}\/win-probability$/,
   /^competitions\/archive\/\d{4}$/,
   /^competitions\/cb\/\d{1,12}\/(standings|matches)$/,
   /^rankings\/(men|women)\/(teams|batting|bowling|all-rounder)$/,
