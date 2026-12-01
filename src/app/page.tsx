@@ -9,7 +9,6 @@ import { useOnlineStatus, useDebouncedValue } from '@/lib/hooks'
 import { rememberTeamAssets } from '@/lib/storage'
 import { MatchCard } from '@/components/MatchCard'
 import { BoardDensity } from '@/components/BoardDensity'
-import { HeroMatch } from '@/components/HeroMatch'
 import { FetchStatus } from '@/components/FetchStatus'
 import { LoadingCard, EmptyState, ErrorState } from '@/components/States'
 import { sortByImportance } from '@/lib/importance'
@@ -82,9 +81,7 @@ export default function HomePage() {
   }, [changeTab])
 
   const fetchedAtMs = query.dataUpdatedAt || null
-  // The first live match (importance order) is promoted into the scoreboard hero.
-  const featured = tab === 'live' ? filtered.find((m) => m.badge === 'live') ?? null : null
-  const gridItems = featured ? filtered.filter((m) => m !== featured) : filtered
+  const gridItems = filtered
   const competitions = useMemo(() => {
     const counts = new Map<string, number>()
     matches.forEach(m => { if(m.seriesName) counts.set(m.seriesName, (counts.get(m.seriesName) ?? 0) + 1) })
@@ -190,12 +187,11 @@ export default function HomePage() {
           ) : null}
         </EmptyState>
       ) : (
-        <div className="matchday-layout grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="matchday-layout grid items-start gap-7 2xl:grid-cols-[minmax(0,1fr)_240px]">
           <div className="min-w-0 space-y-7">
-            {featured ? <div><div className="mb-3 flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-brass" aria-hidden="true" /><h2 className="text-xs font-bold text-pine-950">In focus</h2><span className="ml-auto text-[11px] text-slate-500">Live match</span></div><HeroMatch match={featured} /></div> : null}
             {gridItems.length ? <section aria-labelledby="matchboard-heading">
               <div className="mb-3 flex items-center justify-between gap-2"><h2 id="matchboard-heading" className="font-display text-2xl font-bold text-pine-950">{tab === 'live' ? 'Around the grounds' : tab === 'recent' ? 'The results board' : 'Coming up'}</h2><span className="text-xs text-slate-500">{filtered.length} {filtered.length === 1 ? 'match' : 'matches'}</span></div>
-              <div className="grid min-w-0 gap-4 md:grid-cols-2">{gridItems.map((m) => <MatchCard key={m.key} match={m} />)}</div>
+              <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">{gridItems.map((m) => <MatchCard key={m.key} match={m} />)}</div>
             </section> : null}
           </div>
           <aside className="matchday-rail min-w-0 space-y-6 lg:sticky lg:top-24" aria-label="Matchday navigation">

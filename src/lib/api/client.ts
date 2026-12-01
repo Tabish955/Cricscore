@@ -128,6 +128,8 @@ export async function fetchMatchDetail(
   const proxy = toProxyUrl(match.links.detail)
   if (!proxy) throw new ApiError('No detail endpoint is available for this match.')
   const json = await proxyGet(proxy, signal)
+  const detail = normalizeMatchDetail(json)
+  if (!detail) throw new ApiError('The match information response could not be read. Please retry.')
   return { data: normalizeMatchDetail(json, match), fetchedAtMs: Date.now() }
 }
 

@@ -265,9 +265,9 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
                 const label = team?.name ?? fallbackName ?? (side === 1 ? 'Team 1' : 'Team 2')
                 const assetKey = team?.id ? `${headerMatch.provider}:${team.id}` : `${headerMatch.provider}:${team?.name ?? (side === 1 ? 't1' : 't2')}`
                 return (
-                  <div key={side} className="flex items-center gap-3 border-b border-white/10 py-2 last:border-b-0 last:pb-1">
+                  <div key={side} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-white/10 py-2 last:border-b-0 last:pb-1">
                     <TeamBadge assetKey={assetKey} name={label} short={team?.short} imageUrl={team?.imageUrl} flagUrl={team?.flagUrl} flagHighResUrl={team?.flagHighResUrl} size="md" />
-                    <span className="flex min-w-0 flex-1 items-center truncate text-lg font-bold text-paper sm:text-xl" title={label}>
+                    <span className="min-w-0 break-words text-lg font-bold text-paper sm:text-xl" title={label}>
                       {label}
                     </span>
                     <ScoreMomentButton match={headerMatch} side={side} moment={moment} onOpen={() => setMomentOpen(true)} />
@@ -338,6 +338,8 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
       ) : null}
 
       {provider === 'crex' && match.links.upstream && /^https:\/\//.test(match.links.upstream) ? <a className="text-sm font-semibold underline" href={match.links.upstream!} target="_blank" rel="noopener noreferrer">Open full match details (external) ↗</a> : null}
+      {detailQ.isPending ? <p role="status" className="text-xs text-slate-500">Loading match information…</p> : null}
+      {detailQ.isError ? <ErrorState title="Match information unavailable" detail={detailQ.error instanceof Error ? detailQ.error.message : undefined} onRetry={() => detailQ.refetch()} /> : null}
       {/* Panels */}
       {activeTab === 'statistics' ? ((canDeepDive || provider==='cb') ? <MatchStatistics match={match} scorecard={scorecardQ.data?.data} /> : <LimitedCoverage what="match statistics" />) : null}
       {activeTab === 'overview' ? (
@@ -422,9 +424,9 @@ function ScoreMomentButton({ match, side, moment, onOpen }: { match: MatchView; 
       type="button"
       onClick={onOpen}
       aria-label={`${label} ${hit.score}${hit.overs ? `, ${hit.overs} overs` : ''}. Replay the latest ball.`}
-      className="group relative -mx-1.5 rounded-lg px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-light"
+      className="group relative col-span-2 min-w-0 justify-self-end rounded-lg px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-light"
     >
-      <span className={`score-nums flex items-baseline whitespace-nowrap font-display text-2xl font-black leading-none text-[#e2e9f1] transition-transform duration-150 group-hover:scale-[1.04] group-hover:text-[#ffffff] sm:text-[30px] ${fresh ? 'ball-ping' : ''}`}>
+      <span className={`score-nums flex min-w-0 flex-wrap justify-end gap-y-1 [overflow-wrap:anywhere] text-right font-display text-2xl font-black leading-none text-[#e2e9f1] transition-transform duration-150 group-hover:scale-[1.04] group-hover:text-[#ffffff] sm:text-[30px] ${fresh ? 'ball-ping' : ''}`}>
         {disp.main}
         {hit.declared ? '*' : ''}
         {hit.overs ? <span className="score-nums ml-1.5 font-sans text-[11px] font-semibold text-[#bccbda]">({hit.overs} ov)</span> : disp.sub ? <span className="score-nums ml-1.5 font-sans text-[10px] font-semibold text-[#bccbda]">{disp.sub}</span> : null}
@@ -444,7 +446,7 @@ export function OverviewNotices({ match, canDeepDive }: { match: MatchView; canD
     <div className="flex flex-col gap-3">
       <section aria-label="Venue details" className="rounded-xl border border-edge bg-card p-4">
         <h2 className="text-sm font-bold">Venue details</h2>
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">
+        <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] [&_dd]:min-w-0 [&_dd]:break-words gap-x-4 gap-y-2 text-xs">
           <dt>Stadium</dt><dd>{match.venueGround || 'Not supplied'}</dd>
           <dt>City</dt><dd>{match.venueCity || 'Not supplied'}</dd>
           <dt>Country</dt><dd>{match.venueCountry || 'Not supplied'}</dd>
@@ -454,7 +456,7 @@ export function OverviewNotices({ match, canDeepDive }: { match: MatchView; canD
       <div className="grid gap-3 md:grid-cols-2">
         <section className="rounded-xl border border-edge bg-card p-4">
           <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Match details</h2>
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
+          <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] [&_dd]:min-w-0 [&_dd]:break-words gap-x-4 gap-y-1.5 text-xs">
             <dt className="text-slate-400">Status</dt><dd className="font-semibold text-slate-800">{match.status || 'Not supplied'}</dd>
             <dt className="text-slate-400">Venue</dt><dd className="font-semibold text-slate-800">{venue || 'Venue not supplied'}{match.venueCapacity ? ` · Capacity: ${match.venueCapacity}` : ''}</dd>
             <dt className="text-slate-400">Start</dt><dd className="font-semibold text-slate-800 tabular">{match.startDateMs ? formatMatchDate(match.startDateMs, { withYear: true }) : match.startTimeText ?? 'Not supplied'}</dd>
@@ -465,7 +467,7 @@ export function OverviewNotices({ match, canDeepDive }: { match: MatchView; canD
         </section>
         <section className="rounded-xl border border-edge bg-card p-4">
           <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Match information</h2>
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">
+          <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] [&_dd]:min-w-0 [&_dd]:break-words gap-x-4 gap-y-2 text-xs">
             <dt className="text-slate-400">Toss</dt><dd>{(() => {
               const winner = [match.team1, match.team2].find(t => t?.id && t.id === match.toss?.winnerTeamId)
               return winner && match.toss ? `${winner.name} elected to ${match.toss.choice} first` : 'Not supplied'

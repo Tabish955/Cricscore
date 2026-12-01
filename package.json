@@ -9,8 +9,7 @@
     "start": "next start -H 0.0.0.0 -p 3000",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "design:audit": "node .agents/skills/saads-antiaislop/scripts/check.mjs src"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
