@@ -8,7 +8,11 @@ afterEach(cleanup)
 const match=normalizeMatch({matchId:'1',source:'cricbuzz-modern',live:true,category:'live',state:'In Progress',battingTeamId:'2',team1:{id:'1',name:'Bangladesh'},team2:{id:'2',name:'South Africa'},scores:[]})!
 it('labels and highlights only the published batting team',()=>{
  render(<MatchCard match={match}/>);
- expect(screen.getAllByText('Batting')).toHaveLength(1)
+ expect(screen.queryByText('Batting')).toBeNull()
+ expect(screen.getByLabelText('South Africa, batting')).toBeTruthy()
+ expect(screen.getByText('South Africa').className).toContain('font-bold')
+ expect(screen.getByText('Bangladesh').className).toContain('text-slate-500')
+ expect(screen.getByLabelText('South Africa, batting').className).not.toContain('border-l-4')
  expect(isBatting(match,match.team2)).toBe(true)
  expect(isBatting(match,match.team1)).toBe(false)
 })

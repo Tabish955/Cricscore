@@ -13,12 +13,13 @@ import { splitScoreForDisplay, scoreForTeam, sideForScore } from '@/lib/score'
 
 function TeamRow({ m, team }: { m: MatchView; team: MatchView['team1'] }) {
   const batting = isBatting(m,team)
+  const known = isBatting(m,m.team1) || isBatting(m,m.team2)
   const label = team?.name ?? 'Team to be confirmed'
   const short = team?.short ?? ''
   const hit = team ? scoreForTeam(m.scores, team) : null
   const disp = hit ? splitScoreForDisplay(hit.score) : null
   return (
-    <div className={`grid min-h-[58px] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-md py-2.5 ${batting ? 'border-l-4 border-brass bg-pine-50 pl-2' : ''}`}>
+    <div aria-label={batting ? `${label}, batting` : undefined} className="grid min-h-[58px] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2.5">
       <TeamBadge
         assetKey={team?.id ? `${m.provider}:${team.id}` : `${m.provider}:${label}`}
         name={label}
@@ -27,11 +28,11 @@ function TeamRow({ m, team }: { m: MatchView; team: MatchView['team1'] }) {
         flagUrl={team?.flagUrl} flagHighResUrl={team?.flagHighResUrl}
         size="md"
       />
-      <span className="min-w-0 break-words text-base font-semibold text-ink" title={label}>
-        {label}{batting ? <span className="ml-2 inline-block rounded bg-pine-900 px-1.5 py-0.5 align-middle text-[10px] font-bold text-white">Batting</span> : null}
+      <span className={`min-w-0 break-words text-base ${batting ? 'font-bold text-ink' : known ? 'font-medium text-slate-500' : 'font-semibold text-ink'}`}  title={label}>
+        {label}
       </span>
       {hit ? (
-        <span key={hit.score + hit.overs} className="score-flash score-nums col-span-2 flex min-w-0 flex-col items-end [overflow-wrap:anywhere] text-right font-display text-2xl font-black text-pine-950">
+        <span key={hit.score + hit.overs} className={`score-flash score-nums col-span-2 flex min-w-0 flex-col items-end [overflow-wrap:anywhere] text-right font-display text-2xl ${batting ? 'font-bold text-ink' : known ? 'font-medium text-slate-500' : 'font-bold text-pine-950'}`} >
           {disp!.main}
           {hit.declared ? <span title="declared">*</span> : null}
           {hit.overs ? <span className="mt-1 block font-sans text-[10px] font-medium text-slate-500">({hit.overs} ov)</span> : disp!.sub ? <span className="score-nums mt-1 block font-sans text-[9.5px] font-medium text-slate-500">{disp!.sub}</span> : null}

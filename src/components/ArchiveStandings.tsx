@@ -11,6 +11,7 @@ async function read<T>(path:string,signal:AbortSignal):Promise<T>{
  if(!r.ok||!j.success)throw new Error(j.error?.message||`Request failed (HTTP ${r.status})`);return j.result as T
 }
 export function ArchiveStandings(){
+ const datasets=useQuery({queryKey:['archive-datasets'],retry:false,queryFn:({signal})=>read<{datasets:{id:string;name:string;gender:string;downloadUrl:string}[];coverage:string}>('competitions/archive/datasets',signal)})
  const [year,setYear]=useState(String(new Date().getUTCFullYear())),[search,setSearch]=useState(''),[id,setId]=useState('')
  const [category,setCategory]=useState('all'),[multi,setMulti]=useState(false),[selectedYear,setSelectedYear]=useState(year)
  const q=useQuery({queryKey:['competition-archive',year,multi],retry:false,queryFn:({signal})=>read<{competitions:Competition[];coverage:string;failures?:{year:string}[]}>(multi?`competitions/archive?from=${Math.max(1800,Number(year)-2)}&to=${year}`:`competitions/archive/${year}`,signal)})
@@ -32,5 +33,13 @@ export function ArchiveStandings(){
  {q.data?.failures?.length?<p role="status" className="text-sm text-amber-800">Some years could not be loaded: {q.data.failures.map(f=>f.year).join(', ')}. Showing available years only.</p>:null}
  {id?<section aria-label="Archived matches" className="my-5 border-t border-edge pt-4"><h3 className="font-bold text-pine-900">Season matches & results</h3>{fixtures.isPending?<LoadingCard label="Loading archived matches…"/>:fixtures.isError?<ErrorState title="Archived matches unavailable" detail={fixtures.error.message} onRetry={()=>fixtures.refetch()}/>:<ul className="mt-3 grid gap-3 md:grid-cols-2">{fixtures.data?.matches.map(m=><li key={m.matchId}><Link href={`/match/cb/${m.matchId}`} className="block rounded-lg border border-edge p-3 hover:bg-pine-50 focus-visible:ring-2 focus-visible:ring-brass"><p className="text-xs text-slate-500">{m.matchDesc}{m.startDate?` · ${new Date(m.startDate).toISOString().slice(0,10)}`:''}</p><p className="mt-1 text-sm font-bold">{m.team1} vs {m.team2}</p><p className="mt-1 text-xs text-pine-800">{m.status || 'Result not published'}</p>{m.venue?<p className="mt-1 text-xs text-slate-500">{m.venue}</p>:null}</Link></li>)}</ul>}</section>:null}
  {id?table.isPending?<LoadingCard label="Loading historical table…"/>:table.isError?<ErrorState title="Historical table unavailable" detail={table.error.message} onRetry={()=>table.refetch()}/>:table.data?<div><h3 className="font-bold">{table.data.name}</h3>{table.data.coverage?<p className="my-2 text-xs text-slate-500">{table.data.coverage}</p>:null}{table.data.groups.map((g,i)=><div key={i} className="my-3 overflow-x-auto"><h4>{g.name}</h4><table className="w-full text-sm"><thead><tr>{g.columns.map((c,i)=><th key={i} className="p-2 text-left">{c}</th>)}</tr></thead><tbody>{g.rows.map((r,i)=><tr key={i} className="border-t">{r.map((v,i)=><td key={i} className="p-2">{v}</td>)}</tr>)}</tbody></table></div>)}{!table.data.groups.length?<p>No points table published for this competition.</p>:null}<a className="text-xs underline" href={table.data.sourceUrl} target="_blank" rel="noreferrer">{table.data.sourceProvider==='pcb'?'View official PCB table':'View published table'}</a></div>:null:null}
+ <section aria-label="Independent historical datasets" className="mt-6 border-t border-edge pt-4">
+ <h3 className="font-bold text-pine-900">Independent ball-by-ball archives</h3>
+ {datasets.isPending?<LoadingCard label="Loading independent archives…"/>:datasets.isError?<ErrorState title="Independent archives unavailable" detail={datasets.error.message} onRetry={()=>datasets.refetch()}/>:<>
+ <p className="mt-2 text-xs text-slate-500">{datasets.data?.coverage}</p>
+ <ul className="mt-3 max-h-64 divide-y overflow-y-auto">{datasets.data?.datasets?.filter(d=>matchesCompetition(d.name,search)).map(d=><li key={d.id}><a className="block py-3 text-sm underline" href={d.downloadUrl} target="_blank" rel="noreferrer">{d.name} · {d.gender} · Cricsheet JSON ZIP ↗</a></li>)}</ul>
+ <p className="mt-2 text-xs text-slate-500">Separate from the selected competition year and category above. Search by name applies here; use the publisher’s year-specific dataset where available.</p>
+ </>}
+ </section>
  </section>
 }

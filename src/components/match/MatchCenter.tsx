@@ -258,21 +258,23 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
       ) : null}
 
       {/* Scoreboard – sticky on larger screens; the score itself is the tappable moment */}
-      <section aria-label="Match score" className="match-score z-30 rounded-lg border border-pine-800 bg-pine-950 p-4 text-[#f5f0e4] shadow-card lg:sticky lg:top-[72px] sm:p-5">
+      <section aria-label="Match score" className="match-score z-30 rounded-lg border border-edge bg-white p-4 text-ink shadow-card lg:sticky lg:top-[72px] sm:p-5">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <div className="min-w-0 flex-1 basis-60">
-            {headerMatch.seriesName ? <p className="truncate text-[11px] font-bold uppercase tracking-[0.18em] text-[#e2e9f1]">{headerMatch.seriesName}{headerMatch.format ? ` · ${headerMatch.format}` : ''}</p> : <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#e2e9f1]">{headerMatch.format || 'Series not supplied'}</p>}
+            {headerMatch.seriesName ? <p className="truncate text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">{headerMatch.seriesName}{headerMatch.format ? ` · ${headerMatch.format}` : ''}</p> : <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">{headerMatch.format || 'Series not supplied'}</p>}
             <div className="mt-2 flex flex-col gap-1.5">
               {([1, 2] as const).map((side) => {
                 const team = side === 1 ? headerMatch.team1 : headerMatch.team2
                 const fallbackName = side === 1 ? splitTeams(headerMatch)?.[0] : splitTeams(headerMatch)?.[1]
                 const label = team?.name ?? fallbackName ?? (side === 1 ? 'Team 1' : 'Team 2')
+                const batting = isBatting(headerMatch,team)
+                const known = isBatting(headerMatch,headerMatch.team1) || isBatting(headerMatch,headerMatch.team2)
                 const assetKey = team?.id ? `${headerMatch.provider}:${team.id}` : `${headerMatch.provider}:${team?.name ?? (side === 1 ? 't1' : 't2')}`
                 return (
-                  <div key={side} className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md border-b border-white/10 py-2 last:border-b-0 last:pb-1 ${isBatting(headerMatch,team) ? 'border-l-4 border-l-brass-light bg-white/10 pl-2' : ''}`}>
+                  <div key={side} aria-label={batting ? `${label}, batting` : undefined} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-2">
                     <TeamBadge assetKey={assetKey} name={label} short={team?.short} imageUrl={team?.imageUrl} flagUrl={team?.flagUrl} flagHighResUrl={team?.flagHighResUrl} size="md" />
-                    <span className="min-w-0 break-words text-lg font-bold text-paper sm:text-xl" title={label}>
-                      {label}{isBatting(headerMatch,team) ? <span className="ml-2 inline-block rounded bg-brass-light px-2 py-1 align-middle text-[10px] font-bold text-pine-950">Batting</span> : null}
+                    <span className={`min-w-0 break-words text-lg sm:text-xl ${batting ? 'font-bold text-ink' : known ? 'font-medium text-slate-500' : 'font-semibold text-ink'}`}  title={label}>
+                      {label}
                     </span>
                     <ScoreMomentButton match={headerMatch} side={side} moment={moment} onOpen={() => setMomentOpen(true)} />
                   </div>
@@ -295,11 +297,11 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
             />
           </div>
         </div>
-        {match.status ? <p className="mt-2.5 border-t border-white/10 pt-2.5 font-display text-[13px] font-semibold italic leading-snug text-emerald-200/90">{match.status}</p> : null}
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-[#bccbda]">
+        {match.status ? <p className="mt-2.5 border-t border-edge pt-2.5 font-display text-[13px] font-semibold italic leading-snug text-ink">{match.status}</p> : null}
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-slate-500">
           {venue ? <span className="max-w-[60%] truncate" title={venue}>{venue}</span> : null}
           {dateText ? <span className="tabular">{dateText}</span> : null}
-          <span className="ml-auto hidden text-[10px] text-[#718f7d] sm:inline">Tap a score to replay the latest ball</span>
+          <span className="ml-auto hidden text-[10px] text-slate-500 sm:inline">Tap a score to replay the latest ball</span>
         </div>
         <FetchStatus
           lastOkMs={lastOk}
@@ -422,7 +424,7 @@ function ScoreMomentButton({ match, side, moment, onOpen }: { match: MatchView; 
   const team = side === 1 ? match.team1 : match.team2
   const label = team?.name ?? ''
   const hit = scoreForTeam(match.scores, team ?? null)
-  if (!hit) return <span className="score-nums text-sm text-[#bccbda]">–</span>
+  if (!hit) return <span className="score-nums text-sm text-slate-500">–</span>
   const disp = splitScoreForDisplay(hit.score)
   const fresh = moment?.side === side ? moment : null
   return (
@@ -432,10 +434,10 @@ function ScoreMomentButton({ match, side, moment, onOpen }: { match: MatchView; 
       aria-label={`${label} ${hit.score}${hit.overs ? `, ${hit.overs} overs` : ''}. Replay the latest ball.`}
       className="group relative col-span-2 min-w-0 justify-self-end rounded-lg px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-light"
     >
-      <span className={`score-nums flex min-w-0 flex-wrap justify-end gap-y-1 [overflow-wrap:anywhere] text-right font-display text-2xl font-black leading-none text-[#e2e9f1] transition-transform duration-150 group-hover:scale-[1.04] group-hover:text-[#ffffff] sm:text-[30px] ${fresh ? 'ball-ping' : ''}`}>
+      <span className={`score-nums flex min-w-0 flex-wrap justify-end gap-y-1 [overflow-wrap:anywhere] text-right font-sans text-2xl leading-none ${isBatting(match, side === 1 ? match.team1 : match.team2) ? 'font-bold text-ink' : (isBatting(match,match.team1) || isBatting(match,match.team2)) ? 'font-medium text-slate-500' : 'font-semibold text-ink'} transition-transform duration-150 group-hover:scale-[1.04] group-hover:text-ink sm:text-[30px] ${fresh ? 'ball-ping' : ''}`}>
         {disp.main}
         {hit.declared ? '*' : ''}
-        {hit.overs ? <span className="score-nums ml-1.5 font-sans text-[11px] font-semibold text-[#bccbda]">({hit.overs} ov)</span> : disp.sub ? <span className="score-nums ml-1.5 font-sans text-[10px] font-semibold text-[#bccbda]">{disp.sub}</span> : null}
+        {hit.overs ? <span className="score-nums ml-1.5 font-sans text-[11px] font-semibold text-slate-500">({hit.overs} ov)</span> : disp.sub ? <span className="score-nums ml-1.5 font-sans text-[10px] font-semibold text-slate-500">{disp.sub}</span> : null}
       </span>
       {fresh ? (
         <span key={fresh.id} aria-hidden="true" className="burst-rise pointer-events-none absolute -top-3.5 left-1 rounded-md bg-brass-light px-1.5 py-0.5 text-[10px] font-black uppercase leading-none tracking-[0.12em] text-pine-950 shadow">
