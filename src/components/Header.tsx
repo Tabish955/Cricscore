@@ -28,7 +28,7 @@ export function Footer() {
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div><div className="flex items-center gap-2"><BrandMark size={25} /><span className="font-display text-3xl font-bold text-pine-950">cricline.</span></div><p className="mt-2 text-xs text-slate-500">For the game. From first ball to stumps.</p></div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-pine-900">
-          {([['/','Matches'],['/series','Series'],['/teams','Teams'],['/standings','Standings'],['/favorites','Favorites'],['/about','About'],['/privacy','Privacy'],['/terms','Terms'],['/demo','Recorded demo']] as const).map(([href,label])=><Link key={href} href={href} className="flex min-h-[44px] items-center hover:underline">{label}</Link>)}
+          {([['/','Matches'],['/series','Series'],['/teams','Teams'],['/standings','Standings'],['/favorites','Favorites'],['/about','About'],['/privacy','Privacy'],['/terms','Terms']] as const).map(([href,label])=><Link key={href} href={href} className="flex min-h-[44px] items-center hover:underline">{label}</Link>)}
         </nav>
       </div>
       <p className="mt-7 border-t border-edge pt-4 text-[11px] leading-5 text-slate-500">Team and league marks belong to their respective owners. No affiliation or ownership is claimed.</p>

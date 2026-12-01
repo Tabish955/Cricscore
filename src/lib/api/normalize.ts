@@ -84,6 +84,7 @@ export interface MatchView {
     squads: string | null
     upstream: string | null
   }
+  matchAwards?: Array<{ playerId: string | null; name: string }>
   playerOfTheMatch: string[]
   toss?: { winnerTeamId: string; choice: 'bat' | 'field' } | null
   officials?: { umpires?: string[] | null; tvUmpire?: string | null; referee?: string | null } | null
@@ -437,6 +438,7 @@ export function normalizeMatchDetail(json: unknown, listFallback?: MatchView | n
     officials: raw.officials ?? null,
     pitch: raw.pitch ?? null,
     weather: raw.weather ?? null,
+    matchAwards: raw.matchAwards?.map(a => ({ playerId: a.playerId ?? null, name: a.name })) ?? [],
     playerOfTheMatch: Array.isArray(raw.playerOfTheMatch) ? raw.playerOfTheMatch.map((p) => str(p)).filter(Boolean) : [],
   }
 }

@@ -32,6 +32,7 @@ function VisibilityRefresh() {
 }
 
 export function QueryProvider({ children }: { children: ReactNode }) {
+  useEffect(() => { try { localStorage.removeItem('cricscore:sample-mode:v1') } catch { /* private browsing */ } }, [])
   const [client] = useState(
     () =>
       new QueryClient({

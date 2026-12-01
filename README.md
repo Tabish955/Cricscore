@@ -20,7 +20,7 @@ and keeping your teams close—on desktop or mobile.
 
 <img src="docs/media/matchday-desktop.png" alt="Cricline desktop matchday desk with match tabs, filters, featured scoreboard and competition navigation. Screenshot uses clearly labelled fictional sample data." width="1440" />
 
-> **Interface preview:** screenshots and the animation below are captured from the running application in its explicitly labelled sample mode. Teams and scores shown are fictional—not current fixtures or live results.
+> **Historical interface preview:** these screenshots were recorded with fictional test fixtures. Demo mode has since been removed from the website; the current website requests real provider data only. The images are not current fixtures or live results.
 
 ## One desk. Every stage of the match.
 
@@ -53,7 +53,7 @@ Browser layout checks found no horizontal page overflow at 320, 390, 768 and 144
 - **Scores first.** The featured match anchors the page; navigation and filters stay close to the board.
 - **Freshness you can inspect.** Refresh status is visible, retries are bounded, and background tabs do not continue interval polling.
 - **A useful failure state.** A failed refresh keeps the last successful data visible instead of replacing the whole desk with an error.
-- **Local by default.** Favorites, cached team assets, demo mode and display preferences use browser storage—not an account database.
+- **Local by default.** Favorites, cached team assets and display preferences use browser storage—not an account database.
 - **Identity before decoration.** Feed-supplied marks are preserved; unavailable crests and flags are not replaced with another team’s identity.
 
 ## Run it locally

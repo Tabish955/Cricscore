@@ -1,5 +1,8 @@
 'use client'
 
+import { MatchAwards } from './MatchAwards'
+import { awaitingMatchAward } from '@/lib/award-polling'
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -125,7 +128,7 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
     queryKey: ['match-detail', seed.key, seed.links.detail],
     enabled: !!seed.links.detail,
     queryFn: ({ signal }) => fetchMatchDetail({ ...seed, ...(listMatch ?? {}), links: seed.links }, signal),
-    refetchInterval: query => (query.state.data?.data?.live ?? isLive) ? POLL.matchDetailLive : false,
+    refetchInterval: query => (query.state.data?.data?.live ?? isLive) ? POLL.matchDetailLive : awaitingMatchAward(query.state.data?.data, query.state.dataUpdateCount) ? 60_000 : false,
     placeholderData: keepPreviousData,
   })
 
@@ -308,6 +311,8 @@ export function MatchCenter({ provider, matchId, league, date, tab }: { provider
 
       {/* Runs bar: the latest balls of this over, for live matches with coverage */}
       {effLive && !!headerMatch.links.commentary ? <OverStrip match={headerMatch} isLive={effLive} /> : null}
+
+      <MatchAwards match={match} scorecard={scorecardQ.data?.data} />
 
       {/* Tabs */}
       <div role="tablist" aria-label="Match sections" className="flex gap-1 overflow-x-auto border-b border-edge pb-2 pt-1">

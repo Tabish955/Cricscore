@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { type MatchView, type ScorecardView } from '@/lib/api/normalize'
 import { toProxyUrl } from '@/lib/api/allowlist'
-import { isSampleMode } from '@/lib/sample/mode'
 import { parseAnalytics, metricValue, type Metric } from '@/lib/analytics'
 import { PlayerStatistics } from './PlayerStatistics'
 import { Partnerships } from './ExtendedInningsSections'
@@ -16,7 +15,7 @@ export function MatchStatistics({ match, scorecard }: { match: MatchView; scorec
   const qs = new URLSearchParams()
   try { const link = new URL(match.links.detail || '', 'https://cricketapi-beryl.vercel.app'); const league = link.searchParams.get('league'); if (league) qs.set('league', league) } catch { /* no context */ }
   const endpoint = match.provider==='cb'?toProxyUrl(`/cb/match/${match.matchId}/analytics`):qs.has('league') ? toProxyUrl(`/espn/match/${match.matchId}/analytics?${qs}`) : null
-  const q = useQuery({ queryKey: ['analytics', match.key, qs.toString()], enabled: ['espn','cb'].includes(match.provider) && !!endpoint && !isSampleMode(), staleTime: 30000, refetchInterval: match.live ? 60000 : false, retry: 1,
+  const q = useQuery({ queryKey: ['analytics', match.key, qs.toString()], enabled: ['espn','cb'].includes(match.provider) && !!endpoint, staleTime: 30000, refetchInterval: match.live ? 60000 : false, retry: 1,
     queryFn: async ({ signal }) => {
       const response = await fetch(endpoint!, { cache: 'no-store', signal })
       if (!response.ok) throw new Error(`Statistics request failed (${response.status})`)

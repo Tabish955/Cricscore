@@ -2,7 +2,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
-import { isSampleMode } from '@/lib/sample/mode'
 
 const text = z.string().nullable().optional()
 const table = z.object({ title: z.string(), formats: z.array(z.object({ format: z.string(), statistics: z.record(z.string(), z.string().nullable()) })) }).nullable()
@@ -82,7 +81,7 @@ export function CareerProfileContent({ profile: p }: { profile: Profile }) {
 }
 
 export function PlayerCareer({ provider, playerId }: { provider: string; playerId: string }) {
-  const sample = isSampleMode()
+  const sample = false
   const supported = provider === 'espn' && /^[1-9]\d{0,11}$/.test(playerId)
   const summary = useQuery({queryKey:['player-summary',provider,playerId],enabled:supported && !sample,staleTime:3600000,retry:0,
     queryFn:async({signal})=>{
@@ -96,7 +95,7 @@ export function PlayerCareer({ provider, playerId }: { provider: string; playerI
       if (!r.ok) throw new Error(`Profile request failed (${r.status})`)
       return parseCareerProfile(await r.json(), playerId)
     } })
-  if (sample || !supported) return <p className="text-xs text-slate-500">Career profiles are not available for this player or in demo mode.</p>
+  if (sample || !supported) return <p className="text-xs text-slate-500">Career profiles are not available for this player.</p>
   if (q.isPending && summary.data) return <><CareerProfileContent profile={summary.data} /><p role="status" className="text-xs text-slate-500">Loading biography and career statistics…</p></>
   if (q.isPending) return <p className="text-xs text-slate-500" role="status">Fetching player profile…</p>
   if (!q.data && summary.data) return <CareerProfileContent profile={summary.data} />

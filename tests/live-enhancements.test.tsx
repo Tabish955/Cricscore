@@ -8,8 +8,9 @@ import {normalizeMatch} from '@/lib/api/normalize'
 vi.mock('@/lib/latest-commentary',()=>({fetchLatestCommentaryItems:vi.fn()}))
 afterEach(()=>{cleanup();localStorage.clear();vi.unstubAllGlobals()})
 it('searches competition suggestions by name and selects a season without entering an ID',async()=>{
- localStorage.setItem('cricscore:sample-mode:v1','1')
- vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({success:true,result:{formats:{test:[],odi:[],t20:[]}}}))))
+
+ const {sampleListItems}=await import('@/lib/sample/data')
+ vi.stubGlobal('fetch',vi.fn(async(url:unknown)=>new Response(JSON.stringify({success:true,result:String(url).includes('/matches/')?{matches:sampleListItems.live}:{formats:{test:[],odi:[],t20:[]}}}))))
  const client=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0}}})
  const v=render(<QueryClientProvider client={client}><StandingsPage/></QueryClientProvider>)
  const search=screen.getByRole('searchbox',{name:'Search competition'})

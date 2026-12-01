@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
-import {afterEach,expect,it} from 'vitest'
+import {afterEach,expect,it,vi} from 'vitest'
 import {cleanup,render,screen} from '@testing-library/react'
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query'
 import {fireEvent,waitFor} from '@testing-library/react'
 import HomePage from '@/app/page'
 import {CareerProfileContent,parseCareerProfile} from '@/components/PlayerCareer'
-afterEach(()=>{cleanup();localStorage.clear()})
+afterEach(()=>{cleanup();localStorage.clear();vi.unstubAllGlobals()})
 it('keeps matchday tabs, competition filtering and clear action operational',async()=>{
- localStorage.setItem('cricscore:sample-mode:v1','1')
+ const {sampleListItems}=await import('@/lib/sample/data')
+ vi.stubGlobal('fetch',vi.fn(async (url:unknown)=>new Response(JSON.stringify({success:true,result:{matches:sampleListItems[String(url).split('/').pop() as 'live'|'recent'|'upcoming'] ?? []}}))))
  const client=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0}}})
  const view=render(<QueryClientProvider client={client}><HomePage /></QueryClientProvider>)
  expect(screen.getByRole('heading',{name:'The matchday desk'})).toBeTruthy()

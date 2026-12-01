@@ -110,6 +110,7 @@ export const MatchDetailResponseSchema = z.object({
         pitch: z.string().nullable().optional().catch(null),
         weather: z.string().nullable().optional().catch(null),
         playerOfTheMatch: z.array(z.string()).optional().nullable(),
+        matchAwards: z.array(z.object({ playerId: idLike.nullable().optional(), name: z.string() })).optional().nullable().catch(null),
         startDate: z.union([z.number(), z.string()]).optional().nullable(),
         detail: z.string().optional().nullable(),
         scorecard: z.string().optional().nullable(),

@@ -2,7 +2,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { QueryClientContext, useQuery } from '@tanstack/react-query'
 import { parseCareerProfile } from './PlayerCareer'
-import { isSampleMode } from '@/lib/sample/mode'
 
 // Bound lightweight identity/portrait discovery requests across visible squad/scorecard widgets.
 let active = 0
@@ -25,7 +24,7 @@ export function PlayerAvatar({ provider = 'espn', playerId, name, size = 32 }: {
   const initials = name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '?'
   return <span className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-pine-100 text-[10px] font-bold text-pine-800" style={{width:size,height:size}} aria-hidden="true">
     {initials}
-    {client && ['espn','cb'].includes(provider) && /^[1-9]\d{0,11}$/.test(playerId || '') && !isSampleMode() ? <Portrait provider={provider} id={playerId!} size={size} /> : null}
+    {client && ['espn','cb'].includes(provider) && /^[1-9]\d{0,11}$/.test(playerId || '') ? <Portrait provider={provider} id={playerId!} size={size} /> : null}
   </span>
 }
 function Portrait({ id, size, provider }: { id: string; size: number; provider:string }) {
