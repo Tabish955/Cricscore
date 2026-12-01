@@ -343,7 +343,28 @@ function mergeTeamView(raw: { id?: unknown; name?: unknown; short?: unknown; ima
 }
 
 export function normalizeMatchDetail(json: unknown, listFallback?: MatchView | null): MatchView | null {
-  const parsed = MatchDetailResponseSchema.safeParse(json)
+  // Cricbuzz's legacy information shape uses names/decision and umpire1..3.
+  // Adapt at the boundary so valid venue enrichment is not discarded just
+  // because an unrelated legacy toss lacks ESPN's canonical field names.
+  const envelope = json as { result?: { match?: Record<string, unknown> } } | null
+  const input = envelope?.result?.match
+  let detailInput = json
+  if (input && typeof input === 'object') {
+    const teams = [input.team1, input.team2] as Array<{ id?: string; name?: string } | undefined>
+    const toss = input.toss as { winnerTeamId?: string; choice?: string; winner?: string; decision?: string } | null
+    let adaptedToss: { winnerTeamId: string; choice: 'bat' | 'field' } | null = null
+    if (toss) {
+      const winner = teams.find(t => t?.id && (t.id === toss.winnerTeamId || t.name === toss.winner))
+      const decision = (toss.choice || toss.decision || '').toLowerCase()
+      const choice = /^(bat|batting)$/.test(decision) ? 'bat' : /^(field|fielding|bowl|bowling)$/.test(decision) ? 'field' : null
+      if (winner?.id && choice) adaptedToss = { winnerTeamId: winner.id, choice }
+    }
+    const officials = input.officials as { umpires?: string[]; umpire1?: string; umpire2?: string; umpire3?: string; tvUmpire?: string; referee?: string } | null
+    const legacyUmpires = [officials?.umpire1, officials?.umpire2].filter((v): v is string => typeof v === 'string' && !!v.trim())
+    detailInput = { ...envelope, result: { ...envelope?.result, match: { ...input, toss: adaptedToss,
+      officials: officials ? { ...officials, umpires: officials.umpires?.length ? officials.umpires : legacyUmpires.length ? legacyUmpires : null, tvUmpire: officials.tvUmpire || officials.umpire3 || null } : null } } }
+  }
+  const parsed = MatchDetailResponseSchema.safeParse(detailInput)
   if (!parsed.success || !parsed.data.success) return listFallback ?? null
   const raw = parsed.data.result.match
   const links = linksOf(raw as unknown as Record<string, unknown>)

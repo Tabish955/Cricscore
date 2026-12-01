@@ -35,3 +35,6 @@ Thumbs.db
 *.orig
 # Design/agent tooling is local, not part of the runtime
 .agents/
+
+# Local agent tooling (both folder spellings)
+/agents/
