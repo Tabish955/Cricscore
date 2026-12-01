@@ -47,7 +47,7 @@ function Portrait({ id, size, provider }: { id: string; size: number; provider:s
       if(provider==='cb'){const p=json.result?.player;return {imageUrl:json.success&&p?.found&&String(p.playerId)===id&&String(p.publishedPlayerId)===id?p.imageUrl:null}}
       return parseCareerProfile(json,id)
     })})
-  const fallback=useQuery({queryKey:['player-profile','espn',id],enabled:provider==='espn' && visible && q.isSuccess && !q.data?.imageUrl,staleTime:3600000,retry:0,
+  const fallback=useQuery({queryKey:['player-profile','espn',id],enabled:provider==='espn' && visible && q.isFetched && !q.data?.imageUrl,staleTime:3600000,retry:0,
     queryFn:({signal})=>careerBounded(async()=>{
       signal.throwIfAborted()
       const r=await fetch(`/api/cricket/espn/player/${id}`,{signal,cache:'no-store'})
